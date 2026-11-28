@@ -1,6 +1,8 @@
-# CIEE — Candidate Intelligence & Evidence Engine
+ #RESUME_ENGINE - Intelligent Candidate–Job Suitability & Evidence Engine
 
-> An evidence-driven, uncertainty-aware candidate intelligence platform that combines NLP, supervised ML, semantic skill understanding and explicit requirement verification to produce explainable and reliable candidate–job suitability assessments.
+> *Beyond Keywords. Towards Intelligent Matching.*
+
+An evidence-driven, uncertainty-aware candidate intelligence platform that combines NLP, supervised ML, semantic skill understanding and explicit requirement verification to produce explainable and reliable candidate–job suitability assessments.
 
 ---
 
@@ -31,11 +33,12 @@ git clone https://github.com/Pranathi-Shetty/resume_engine.git
 cd resume_engine
 
 # Create a virtual environment
-python -m venv venv
-source venv/bin/activate       # Linux/Mac
-venv\Scripts\activate          # Windows
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+# source .venv/bin/activate     # Linux/Mac
 
-# Install dependencies
+# Upgrade pip and install dependencies
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 
 # Download spaCy English model
@@ -74,7 +77,7 @@ print(result["missing_mandatory_requirements"])  # ["TensorFlow"]
 ## Project Structure
 
 ```
-resume_engine/
+matchmind-ai/
 ├── data/                  # Datasets (raw, processed, external, challenge)
 ├── notebooks/             # Jupyter notebooks (EDA, experiments)
 ├── src/                   # Source code
@@ -112,9 +115,17 @@ resume_engine/
 
 ---
 
+## Dataset
+
+Primary training data: [Resume–Job Description Fit](https://huggingface.co/datasets/cnamuangtoun/resume-job-description-fit) (HuggingFace)
+
+See [`reports/dataset_audit.md`](reports/dataset_audit.md) for full audit.
+
+---
+
 ## Status
 
-🚧 **Under active development** — see [Implementation Roadmap] for progress.
+🚧 **Under active development** — Phase 1 in progress.
 
 ---
 
@@ -126,4 +137,4 @@ MIT License — see [LICENSE](LICENSE) for details.
 
 ## AI Usage Disclosure
 
-This project was developed with AI assistance (Antigravity / Claude) for code generation, architecture review, and documentation. All generated code was reviewed, tested, and validated by the developer. AI was not used as the primary prediction mechanism within the system itself.
+This project was developed with AI assistance for code generation, architecture review, and documentation. All generated code was reviewed, tested, and validated by the developer. AI was not used as the primary prediction mechanism within the system itself.

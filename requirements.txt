@@ -1,6 +1,6 @@
 # ============================================================
-# CIEE - Candidate Intelligence & Evidence Engine
-# Python 3.12 Dependencies
+# MATCHMIND AI — Dependencies
+# Beyond Keywords. Towards Intelligent Matching.
 # ============================================================
 
 # --- Core Data Processing ---
@@ -44,6 +44,9 @@ pytest-cov>=4.1.0
 
 # --- Experiment Tracking ---
 mlflow>=2.10.0
+
+# --- Dataset Loading ---
+datasets>=2.18.0           # HuggingFace datasets
 
 # --- Utilities ---
 tqdm>=4.66.0
