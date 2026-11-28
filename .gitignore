@@ -36,6 +36,8 @@ env/
 data/raw/**/*.csv
 data/raw/**/*.json
 data/raw/**/*.pdf
+data/raw/role_radar/
+data/external/esco/
 data/processed/**/*.csv
 data/processed/**/*.pkl
 data/processed/**/*.parquet
