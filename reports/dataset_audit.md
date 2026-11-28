@@ -1,140 +1,112 @@
-# MATCHMIND AI — Dataset Audit Report
+# MATCHMIND AI — Comprehensive 3-Source Dataset Audit
 
-> Generated: 2026-11-28 23:40
+> Generated: 2026-11-28  
+> Audit Scripts: `scripts/audit_dataset.py`, `scripts/audit_local_files.py`, `scripts/audit_all_sources.py`  
+> Machine-readable outputs: `reports/dataset_audit.json`, `reports/all_sources_audit.json`
 
 ---
 
-## 1. Dataset Identity
+## Executive Summary — Download & Readiness Status
 
-| Property | Value |
-|----------|-------|
-| **Name** | Resume–Job Description Fit |
-| **Source** | [HuggingFace](https://huggingface.co/datasets/cnamuangtoun/resume-job-description-fit) |
-| **Author** | cnamuangtoun (Chapwit Na Muangtoun) |
-| **License** | Not explicitly stated on dataset card — assume research/educational use |
-| **Total Records** | 8,000 |
-| **Splits** | train (6,241), test (1,759) |
-| **Columns** | resume_text, job_description_text, label |
-| **Label Column** | `label` |
-| **Number of Classes** | 3 |
+| # | Dataset | Local Path | Downloaded? | Primary Role in MATCHMIND AI | Verdict |
+|---|---------|-----------|-------------|------------------------------|---------|
+| 1 | **Resume–Job Description Fit** | `data/raw/resume_job_fit/` | ✅ Yes (`train.csv`, `test.csv`) | Supervised training & evaluation | ✅ Usable with **group-stratified split** (to eliminate 476-resume leakage) |
+| 2 | **Role Radar** | `data/raw/role_radar/` | ✅ Yes (8 JSON files) | Cross-domain & gold-set evaluation | ✅ Usable as **secondary & gold-eval** benchmark (note LLM-teacher labels) |
+| 3 | **ESCO v1.1.1** | `data/external/esco/` | ✅ Yes (8 CSV files) | Skill taxonomy, aliases & relations | ✅ Ready for **Phase 4** skill normalization & semantic graph |
 
-## 2. Class Distribution
+---
 
+## 1. Source 1 — Resume–Job Description Fit
+
+### 1.1 Provenance & Licensing
+- **Source:** [HuggingFace — `cnamuangtoun/resume-job-description-fit`](https://huggingface.co/datasets/cnamuangtoun/resume-job-description-fit)
+- **Author:** Chapwit Na Muangtoun (`cnamuangtoun`)
+- **License:** Not explicitly specified on the dataset card; treated as research/educational use only.
+- **Splits on HuggingFace:** `train` (6,241 rows) + `test` (1,759 rows) = **8,000 total pairs**
+
+### 1.2 Structure & Missing Values
+- **Columns:** `resume_text` (str), `job_description_text` (str), `label` (str)
+- **Missing values:** **0** across all columns in both `train.csv` and `test.csv`
+- **Text lengths:**
+  - `resume_text`: 84 – 3,134 words (mean 704, median 618)
+  - `job_description_text`: 11 – 1,254 words (mean 378, median 326)
+
+### 1.3 Duplicates & Cross-Split Leakage (Critical Finding)
+- **Full row duplicates:** 1 (in `train.csv`)
+- **Unique `resume_text`:** 643 out of 8,000 rows (**92.0% repeated**)
+  - `train.csv`: 642 unique resumes
+  - `test.csv`: 477 unique resumes
+  - **Cross-split overlap:** **476 resumes appear in BOTH `train.csv` and `test.csv`**
+- **Unique `job_description_text`:** 351 out of 8,000 rows (**95.6% repeated**; 280 in `train`, 71 in `test`, 0 overlap)
+
+> [!WARNING]
+> **Data Leakage in Default Split:** Because 476 out of 643 unique resumes appear in both `train.csv` and `test.csv`, evaluating on the default split would leak candidate profiles and inflate metrics. We **must** ignore the default split and construct a **group-stratified split grouped by `resume_text` hash**.
+
+### 1.4 Label Quality & Class Distribution
 | Label | Count | Percentage |
-|-------|-------|------------|
-| No Fit | 4,000 | 50.0% |
-| Potential Fit | 2,000 | 25.0% |
-| Good Fit | 2,000 | 25.0% |
+|-------|------:|-----------:|
+| `No Fit` | 4,000 | 50.0% |
+| `Potential Fit` | 2,000 | 25.0% |
+| `Good Fit` | 2,000 | 25.0% |
 
-**Imbalance ratio** (largest / smallest class): **2.00**
+- **Imbalance ratio:** 2.00 (moderate)
+- **Label provenance:** Not real hiring outcomes; proxy labels (likely rule/annotation-derived). Must not be presented as ground-truth hiring probability.
 
-### Assessment
+---
 
-⚠️ **Moderate class imbalance.** Stratified splitting recommended. Monitor per-class precision/recall.
+## 2. Source 2 — Role Radar (`oksomu/role-radar-dataset`)
 
-## 3. Missing Values
+### 2.1 Provenance & Licensing
+- **Source:** [HuggingFace — `oksomu/role-radar-dataset`](https://huggingface.co/datasets/oksomu/role-radar-dataset)
+- **License:** **Apache-2.0** (permissive, commercial & research use allowed with attribution)
+- **Scope:** English-language, India-focused job market (12 cities, 15 role families)
 
-| Column | Missing | Percentage |
-|--------|---------|------------|
-| `resume_text` | 0 | 0.0% |
-| `job_description_text` | 0 | 0.0% |
-| `label` | 0 | 0.0% |
+### 2.2 Structure, Missing Values & Duplicates
+| File | Rows | Cols | Duplicate Rows | Missing Values |
+|------|-----:|-----:|---------------:|----------------|
+| `scraped_jobs.json` | 2,500 | 16 | 29 | `location` (1), `job_function` (7), `posted_at` (2,500), `domain_hint` (2,500), `experience_years_hint` (2,500) |
+| `synthetic_profiles.json` | 640 | 11 | 0 | `data_origin` (438 — synthetic profiles; 202 extracted from public resumes) |
+| `phase2_pairs.json` | 5,000 | 7 | 0 | None |
+| `phase2_labels.json` | 4,945 | 11 | 0 | None |
+| `phase3_pairs.json` | 5,000 | 8 | 0 | None |
+| `phase3_labels.json` | 22,465 | 11 | 0 | None |
+| `gold_labels.json` | 108 | 13 | 0 | `reasoning` (60), `matches` (48), `gaps` (48), `job_family` (48), `strategy` (48), `review_status` (48) |
+| `benchmarks.json` | 1 | 3 | 0 | None |
 
-✅ No missing values detected.
+### 2.3 Label Quality & Suitability
+- **`phase3_labels.json` (22,465 pairs):** Multi-dimensional scores (50–100 scale): `skills` (mean 63.01), `seniority` (mean 86.55), `domain` (mean 72.45), `location` (mean 71.78), `composite` (mean 69.58).
+  - **Provenance note:** `skills` scores were generated by **Gemini 2.5 Flash Lite** (LLM teacher), while `seniority`/`domain`/`location` are deterministic. These are **synthetic/teacher labels**, NOT real hiring outcomes.
+- **`gold_labels.json` (108 pairs):** Human-reviewed evaluation pairs across role families (`skills` mean 74.66, `composite` mean 76.08).
+- **Suitability:** Excellent **cross-domain generalization & structured-profile benchmark** (15 role families, 2,500 real JDs), plus `gold_labels.json` for external validation. Note the 29 duplicate rows in `scraped_jobs.json` should be deduplicated before use, and `posted_at`/`domain_hint`/`experience_years_hint` are 100% null and should be dropped.
 
-## 4. Duplicate Analysis
+---
 
-**Full row duplicates:** 1 (0.0%)
+## 3. Source 3 — ESCO v1.1.1 Taxonomy
 
-| Column | Unique | Total | Duplicates | Duplicate % |
-|--------|--------|-------|------------|-------------|
-| `resume_text` | 643 | 8,000 | 7,357 | 92.0% |
-| `job_description_text` | 351 | 8,000 | 7,649 | 95.6% |
+### 3.1 Provenance & Licensing
+- **Source:** European Commission **ESCO v1.1.1** (English CSV release via [`tabiya-tech/tabiya-open-dataset`](https://github.com/tabiya-tech/tabiya-open-dataset/tree/main/tabiya-esco-v1.1.1/csv))
+- **License:** **Commission Decision 2011/833/EU** — free reuse for commercial and non-commercial purposes with attribution (CC BY 4.0 equivalent).
 
-### Cross-Split Leakage (HuggingFace Default Splits)
+### 3.2 Structure, Missing Values & Duplicates
+| File | Rows | Cols | Duplicate Rows | Notes |
+|------|-----:|-----:|---------------:|-------|
+| `skills.csv` | 13,896 | 10 | 0 | 10,831 `skill/competence`, 3,059 `knowledge`, 6 `nan`; **13,704 rows have `ALTLABELS`** (synonyms/aliases) |
+| `skillGroups.csv` | 640 | 8 | 0 | Thematic skill groups (`CODE` missing in 220, `ALTLABELS` in 528) |
+| `skills_hierarchy.csv` | 20,649 | 4 | 0 | Parent–child skill taxonomy edges (0 missing) |
+| `skill_skill_relations.csv` | 5,898 | 3 | 0 | `REQUIRINGID` → `REQUIREDID` skill dependencies (0 missing) |
+| `occupations.csv` | 3,007 | 13 | 0 | Standardized occupations (`DEFINITION` mostly null: 2,999) |
+| `occupation_skill_relations.csv` | 123,788 | 4 | 0 | Essential & optional skills per occupation (0 missing) |
+| `occupations_hierarchy.csv` | 3,616 | 4 | 0 | Occupation hierarchy edges (0 missing) |
+| `ISCOGroups.csv` | 619 | 7 | 0 | ISCO-08 occupation group codes (`ALTLABELS` 100% null) |
 
-| Split A | Split B | Column | Overlapping Unique Texts |
-|---------|---------|--------|--------------------------|
-| `train` | `test` | `resume_text` | **476** |
-| `train` | `test` | `job_description_text` | **0** |
+### 3.3 Suitability
+- **0 duplicate rows** across all 8 tables.
+- Provides **13,896 standardized skills** with **13,704 alternative-label sets** and **5,898 skill-to-skill relations** — directly powering **Phase 4** (skill normalization, alias resolution, and distinguishing related vs. exact skills).
+- **Known limitation:** ESCO is slightly slower to adopt bleeding-edge tech frameworks (e.g., newer LLM/cloud tooling), so we will pair it with an extensible custom tech-alias dictionary.
 
-> [!WARNING]
-> Column `resume_text` has 92% duplicate values. If the same resume or job description appears in both training and test sets, this causes **data leakage**. We MUST use grouped splitting (group by resume ID or text hash).
+---
 
-> [!WARNING]
-> Column `job_description_text` has 96% duplicate values. If the same resume or job description appears in both training and test sets, this causes **data leakage**. We MUST use grouped splitting (group by resume ID or text hash).
-
-## 5. Text Length Statistics
-
-### `resume_text`
-
-| Metric | Characters | Words |
-|--------|------------|-------|
-| Min | 897 | 84 |
-| Max | 25,364 | 3,134 |
-| Mean | 5,773 | 704 |
-| Median | 5,123 | 618 |
-| Std Dev | 2,958 | 387 |
-
-### `job_description_text`
-
-| Metric | Characters | Words |
-|--------|------------|-------|
-| Min | 72 | 11 |
-| Max | 8,171 | 1,254 |
-| Mean | 2,777 | 378 |
-| Median | 2,401 | 326 |
-| Std Dev | 1,777 | 250 |
-
-## 6. Usability Assessment
-
-### Can we use this dataset?
-
-| Question | Finding |
-|----------|---------|
-| Is the dataset loadable? | ✅ Yes — loaded via HuggingFace `datasets` |
-| Are labels present? | ✅ Yes — `label` column with 3 classes |
-| Are there missing values? | ✅ No missing values |
-| Are classes balanced? | ⚠️ Imbalanced (ratio 2.0) |
-| Is there leakage risk? | ⚠️ Yes — duplicate texts detected |
-
-### Label Trustworthiness
-
-> [!IMPORTANT]
-
-> These labels were **not generated by real hiring outcomes**. They are likely 
-> generated by automated matching rules or manual annotation. We must:
-
-> 1. Treat them as **proxy labels**, not ground truth.
-
-> 2. Document this limitation in all experiment reports.
-
-> 3. Build an independent challenge set to validate model behavior.
-
-
-## 7. Key Risks & Mitigations
-
-| Risk | Impact | Mitigation |
-|------|--------|------------|
-| Duplicate resumes across train/test | Data leakage → inflated metrics | Group-stratified split by resume hash |
-| Synthetic/proxy labels | Model learns annotation patterns, not real suitability | Independent challenge set + manual review |
-| Limited job categories | Poor generalization to unseen domains | Cross-domain evaluation + semantic features |
-| Class imbalance (if present) | Model biased toward majority class | Stratified split + weighted metrics |
-| Template resumes | Overfitting to formatting | Text normalization + content-focused features |
-
-## 8. Conclusion
-
-**Verdict:** The dataset is suitable for training and experimentation, 
-provided we implement proper safeguards against data leakage and 
-acknowledge the limitations of proxy labels.
-
-
-**Next Steps:**
-
-1. Implement grouped train/validation/test split (hash-based, no resume overlap)
-
-2. Build a hand-crafted challenge set for robustness testing
-
-3. Perform full EDA with visualizations
-
-4. Begin feature engineering pipeline
+## 4. Next Steps (Phase 2)
+1. Build `src/data/loader.py` and `src/data/preprocessing.py` with **resume-hash group-stratified splitting** (`train` / `val` / `test`, 0 resume overlap).
+2. Deduplicate `scraped_jobs.json` (29 dupes) if used for cross-domain evaluation.
+3. Construct our independent **challenge dataset** (`data/challenge/`) for robustness & adversarial testing.

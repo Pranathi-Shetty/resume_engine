@@ -1,0 +1,414 @@
+{
+  "resume_job_description_fit": {
+    "downloaded": true,
+    "provenance": "HuggingFace: cnamuangtoun/resume-job-description-fit",
+    "license": "Not explicitly specified on dataset card (research/educational use)",
+    "splits": {
+      "train": 6241,
+      "test": 1759,
+      "total": 8000
+    },
+    "columns": [
+      "resume_text",
+      "job_description_text",
+      "label"
+    ],
+    "missing_values": {
+      "resume_text": 0,
+      "job_description_text": 0,
+      "label": 0
+    },
+    "full_row_duplicates": 1,
+    "unique_resumes": 643,
+    "unique_job_descriptions": 351,
+    "cross_split_resume_overlap": 476,
+    "cross_split_jd_overlap": 0,
+    "label_distribution": {
+      "No Fit": 4000,
+      "Potential Fit": 2000,
+      "Good Fit": 2000
+    },
+    "suitability": "Primary supervised training/evaluation dataset. Requires group-stratified split by resume_text hash due to 476 overlapping resumes."
+  },
+  "role_radar": {
+    "downloaded": true,
+    "provenance": "HuggingFace: oksomu/role-radar-dataset (India-focused jobs + synthetic/extracted profiles)",
+    "license": "Apache-2.0",
+    "files": {
+      "scraped_jobs.json": {
+        "exists": true,
+        "size_kb": 9685.1,
+        "rows": 2500,
+        "columns": [
+          "id",
+          "title",
+          "company",
+          "location",
+          "description",
+          "seniority_level",
+          "employment_type",
+          "job_function",
+          "industry",
+          "url",
+          "posted_at",
+          "scraped_at",
+          "role_family_hint",
+          "domain_hint",
+          "experience_years_hint",
+          "remote_hint"
+        ],
+        "missing_values": {
+          "location": 1,
+          "job_function": 7,
+          "posted_at": 2500,
+          "domain_hint": 2500,
+          "experience_years_hint": 2500
+        },
+        "duplicate_rows": 29
+      },
+      "synthetic_profiles.json": {
+        "exists": true,
+        "size_kb": 417.9,
+        "rows": 640,
+        "columns": [
+          "profile_id",
+          "roles",
+          "skills_primary",
+          "skills_secondary",
+          "experience_years",
+          "seniority",
+          "domains",
+          "preferences",
+          "career_intent",
+          "dealbreakers",
+          "data_origin"
+        ],
+        "missing_values": {
+          "data_origin": 438
+        },
+        "duplicate_rows": 0
+      },
+      "phase2_pairs.json": {
+        "exists": true,
+        "size_kb": 1200.2,
+        "rows": 5000,
+        "columns": [
+          "pair_id",
+          "profile_id",
+          "job_id",
+          "pair_type",
+          "profile_role_family",
+          "job_role_family",
+          "profile_seniority"
+        ],
+        "missing_values": {},
+        "duplicate_rows": 0
+      },
+      "phase2_labels.json": {
+        "exists": true,
+        "size_kb": 1869.6,
+        "rows": 4945,
+        "columns": [
+          "pair_id",
+          "skills",
+          "seniority",
+          "domain",
+          "location",
+          "composite",
+          "overqualified",
+          "matches",
+          "gaps",
+          "label_source",
+          "confidence"
+        ],
+        "missing_values": {},
+        "duplicate_rows": 0
+      },
+      "phase3_pairs.json": {
+        "exists": true,
+        "size_kb": 1333.0,
+        "rows": 5000,
+        "columns": [
+          "pair_id",
+          "profile_id",
+          "job_id",
+          "pair_type",
+          "profile_role_family",
+          "job_role_family",
+          "profile_seniority",
+          "skill_overlap"
+        ],
+        "missing_values": {},
+        "duplicate_rows": 0
+      },
+      "phase3_labels.json": {
+        "exists": true,
+        "size_kb": 8623.6,
+        "rows": 22465,
+        "columns": [
+          "pair_id",
+          "skills",
+          "seniority",
+          "domain",
+          "location",
+          "composite",
+          "overqualified",
+          "matches",
+          "gaps",
+          "label_source",
+          "confidence"
+        ],
+        "missing_values": {},
+        "duplicate_rows": 0
+      },
+      "gold_labels.json": {
+        "exists": true,
+        "size_kb": 37.3,
+        "rows": 108,
+        "columns": [
+          "pair_id",
+          "skills",
+          "seniority",
+          "domain",
+          "location",
+          "composite",
+          "overqualified",
+          "reasoning",
+          "matches",
+          "gaps",
+          "job_family",
+          "strategy",
+          "review_status"
+        ],
+        "missing_values": {
+          "reasoning": 60,
+          "matches": 48,
+          "gaps": 48,
+          "job_family": 48,
+          "strategy": 48,
+          "review_status": 48
+        },
+        "duplicate_rows": 0
+      },
+      "benchmarks.json": {
+        "exists": true,
+        "size_kb": 23.9,
+        "rows": 1,
+        "columns": [
+          "benchmark_profile",
+          "jobs",
+          "baselines"
+        ],
+        "missing_values": {},
+        "duplicate_rows": 0
+      }
+    },
+    "label_score_distributions": {
+      "phase3_labels.json": {
+        "skills": {
+          "min": 50.0,
+          "max": 100.0,
+          "mean": 63.01
+        },
+        "seniority": {
+          "min": 62.0,
+          "max": 95.0,
+          "mean": 86.55
+        },
+        "domain": {
+          "min": 58.0,
+          "max": 90.0,
+          "mean": 72.45
+        },
+        "location": {
+          "min": 60.0,
+          "max": 97.0,
+          "mean": 71.78
+        },
+        "composite": {
+          "min": 56.0,
+          "max": 98.0,
+          "mean": 69.58
+        }
+      },
+      "gold_labels.json": {
+        "skills": {
+          "min": 50.0,
+          "max": 98.0,
+          "mean": 74.66
+        },
+        "seniority": {
+          "min": 62.0,
+          "max": 95.0,
+          "mean": 87.36
+        },
+        "domain": {
+          "min": 62.0,
+          "max": 90.0,
+          "mean": 73.0
+        },
+        "location": {
+          "min": 60.0,
+          "max": 97.0,
+          "mean": 73.57
+        },
+        "composite": {
+          "min": 58.0,
+          "max": 96.0,
+          "mean": 76.08
+        }
+      }
+    },
+    "suitability": "Secondary / cross-domain & gold evaluation resource. Contains 2,500 real JDs across 15 role families, 640 structured profiles, LLM-teacher-labeled pairs (not real hiring outcomes), and 108 human-reviewed gold pairs."
+  },
+  "esco": {
+    "downloaded": true,
+    "provenance": "European Commission ESCO v1.1.1 (via tabiya-tech/tabiya-open-dataset)",
+    "license": "Commission Decision 2011/833/EU (free reuse with attribution; CC BY 4.0 equivalent)",
+    "files": {
+      "ISCOGroups.csv": {
+        "size_kb": 900.9,
+        "rows": 619,
+        "columns": [
+          "ORIGINURI",
+          "ID",
+          "UUIDHISTORY",
+          "CODE",
+          "PREFERREDLABEL",
+          "ALTLABELS",
+          "DESCRIPTION"
+        ],
+        "missing_values": {
+          "ALTLABELS": 619
+        },
+        "duplicate_rows": 0
+      },
+      "occupation_skill_relations.csv": {
+        "size_kb": 5305.7,
+        "rows": 123788,
+        "columns": [
+          "OCCUPATIONTYPE",
+          "OCCUPATIONID",
+          "RELATIONTYPE",
+          "SKILLID"
+        ],
+        "missing_values": {},
+        "duplicate_rows": 0
+      },
+      "occupations.csv": {
+        "size_kb": 2537.8,
+        "rows": 3007,
+        "columns": [
+          "ORIGINURI",
+          "ID",
+          "UUIDHISTORY",
+          "ISCOGROUPCODE",
+          "CODE",
+          "PREFERREDLABEL",
+          "ALTLABELS",
+          "DESCRIPTION",
+          "DEFINITION",
+          "SCOPENOTE",
+          "REGULATEDPROFESSIONNOTE",
+          "OCCUPATIONTYPE",
+          "ISLOCALIZED"
+        ],
+        "missing_values": {
+          "ALTLABELS": 1,
+          "DEFINITION": 2999,
+          "SCOPENOTE": 2703
+        },
+        "duplicate_rows": 0
+      },
+      "occupations_hierarchy.csv": {
+        "size_kb": 155.7,
+        "rows": 3616,
+        "columns": [
+          "PARENTOBJECTTYPE",
+          "PARENTID",
+          "CHILDID",
+          "CHILDOBJECTTYPE"
+        ],
+        "missing_values": {},
+        "duplicate_rows": 0
+      },
+      "skillGroups.csv": {
+        "size_kb": 254.9,
+        "rows": 640,
+        "columns": [
+          "ORIGINURI",
+          "ID",
+          "UUIDHISTORY",
+          "CODE",
+          "PREFERREDLABEL",
+          "ALTLABELS",
+          "DESCRIPTION",
+          "SCOPENOTE"
+        ],
+        "missing_values": {
+          "CODE": 220,
+          "ALTLABELS": 528,
+          "DESCRIPTION": 133,
+          "SCOPENOTE": 316
+        },
+        "duplicate_rows": 0
+      },
+      "skill_skill_relations.csv": {
+        "size_kb": 159.9,
+        "rows": 5898,
+        "columns": [
+          "REQUIRINGID",
+          "RELATIONTYPE",
+          "REQUIREDID"
+        ],
+        "missing_values": {},
+        "duplicate_rows": 0
+      },
+      "skills.csv": {
+        "size_kb": 7483.5,
+        "rows": 13896,
+        "columns": [
+          "ORIGINURI",
+          "ID",
+          "UUIDHISTORY",
+          "SKILLTYPE",
+          "REUSELEVEL",
+          "PREFERREDLABEL",
+          "ALTLABELS",
+          "DESCRIPTION",
+          "DEFINITION",
+          "SCOPENOTE"
+        ],
+        "missing_values": {
+          "SKILLTYPE": 6,
+          "REUSELEVEL": 5,
+          "ALTLABELS": 192,
+          "DEFINITION": 13893,
+          "SCOPENOTE": 13670
+        },
+        "duplicate_rows": 0
+      },
+      "skills_hierarchy.csv": {
+        "size_kb": 679.2,
+        "rows": 20649,
+        "columns": [
+          "PARENTOBJECTTYPE",
+          "PARENTID",
+          "CHILDID",
+          "CHILDOBJECTTYPE"
+        ],
+        "missing_values": {},
+        "duplicate_rows": 0
+      }
+    },
+    "skills_summary": {
+      "skill_types": {
+        "skill/competence": 10831,
+        "knowledge": 3059,
+        "nan": 6
+      },
+      "rows_with_alt_labels": 13704
+    },
+    "suitability": "Authoritative skill & occupation ontology (~13.9k skills with alt-labels, hierarchy, and skill-skill / occupation-skill relations). Powers Phase 4 skill normalization, alias resolution, and transferable skill mapping."
+  }
+}
