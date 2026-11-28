@@ -263,152 +263,221 @@
   },
   "esco": {
     "downloaded": true,
-    "provenance": "European Commission ESCO v1.1.1 (via tabiya-tech/tabiya-open-dataset)",
+    "provenance": "European Commission ESCO v1.2.0 (official English CSVs via victoriano/future-of-work-data)",
     "license": "Commission Decision 2011/833/EU (free reuse with attribution; CC BY 4.0 equivalent)",
     "files": {
-      "ISCOGroups.csv": {
-        "size_kb": 900.9,
+      "ISCOGroups_en.csv": {
+        "size_kb": 948.8,
         "rows": 619,
         "columns": [
-          "ORIGINURI",
-          "ID",
-          "UUIDHISTORY",
-          "CODE",
-          "PREFERREDLABEL",
-          "ALTLABELS",
-          "DESCRIPTION"
+          "conceptType",
+          "conceptUri",
+          "code",
+          "preferredLabel",
+          "status",
+          "altLabels",
+          "inScheme",
+          "description"
         ],
         "missing_values": {
-          "ALTLABELS": 619
+          "altLabels": 619
         },
         "duplicate_rows": 0
       },
-      "occupation_skill_relations.csv": {
-        "size_kb": 5305.7,
-        "rows": 123788,
+      "broaderRelationsOccPillar_en.csv": {
+        "size_kb": 504.2,
+        "rows": 3652,
         "columns": [
-          "OCCUPATIONTYPE",
-          "OCCUPATIONID",
-          "RELATIONTYPE",
-          "SKILLID"
+          "conceptType",
+          "conceptUri",
+          "broaderType",
+          "broaderUri"
         ],
         "missing_values": {},
         "duplicate_rows": 0
       },
-      "occupations.csv": {
-        "size_kb": 2537.8,
-        "rows": 3007,
+      "broaderRelationsSkillPillar_en.csv": {
+        "size_kb": 3573.9,
+        "rows": 20822,
         "columns": [
-          "ORIGINURI",
-          "ID",
-          "UUIDHISTORY",
-          "ISCOGROUPCODE",
-          "CODE",
-          "PREFERREDLABEL",
-          "ALTLABELS",
-          "DESCRIPTION",
-          "DEFINITION",
-          "SCOPENOTE",
-          "REGULATEDPROFESSIONNOTE",
-          "OCCUPATIONTYPE",
-          "ISLOCALIZED"
-        ],
-        "missing_values": {
-          "ALTLABELS": 1,
-          "DEFINITION": 2999,
-          "SCOPENOTE": 2703
-        },
-        "duplicate_rows": 0
-      },
-      "occupations_hierarchy.csv": {
-        "size_kb": 155.7,
-        "rows": 3616,
-        "columns": [
-          "PARENTOBJECTTYPE",
-          "PARENTID",
-          "CHILDID",
-          "CHILDOBJECTTYPE"
+          "conceptType",
+          "conceptUri",
+          "broaderType",
+          "broaderUri"
         ],
         "missing_values": {},
         "duplicate_rows": 0
       },
-      "skillGroups.csv": {
-        "size_kb": 254.9,
+      "digitalSkillsCollection_en.csv": {
+        "size_kb": 775.7,
+        "rows": 1284,
+        "columns": [
+          "conceptType",
+          "conceptUri",
+          "preferredLabel",
+          "status",
+          "skillType",
+          "reuseLevel",
+          "altLabels",
+          "description",
+          "broaderConceptUri",
+          "broaderConceptPT"
+        ],
+        "missing_values": {
+          "altLabels": 237
+        },
+        "duplicate_rows": 0
+      },
+      "occupationSkillRelations_en.csv": {
+        "size_kb": 21492.4,
+        "rows": 129004,
+        "columns": [
+          "occupationUri",
+          "relationType",
+          "skillType",
+          "skillUri"
+        ],
+        "missing_values": {
+          "skillType": 59
+        },
+        "duplicate_rows": 0
+      },
+      "occupations_en.csv": {
+        "size_kb": 2798.5,
+        "rows": 3039,
+        "columns": [
+          "conceptType",
+          "conceptUri",
+          "iscoGroup",
+          "preferredLabel",
+          "altLabels",
+          "hiddenLabels",
+          "status",
+          "modifiedDate",
+          "regulatedProfessionNote",
+          "scopeNote",
+          "definition",
+          "inScheme",
+          "description",
+          "code"
+        ],
+        "missing_values": {
+          "altLabels": 28,
+          "hiddenLabels": 3031,
+          "scopeNote": 2732,
+          "definition": 3031
+        },
+        "duplicate_rows": 0
+      },
+      "skillGroups_en.csv": {
+        "size_kb": 333.0,
         "rows": 640,
         "columns": [
-          "ORIGINURI",
-          "ID",
-          "UUIDHISTORY",
-          "CODE",
-          "PREFERREDLABEL",
-          "ALTLABELS",
-          "DESCRIPTION",
-          "SCOPENOTE"
+          "conceptType",
+          "conceptUri",
+          "preferredLabel",
+          "altLabels",
+          "hiddenLabels",
+          "status",
+          "modifiedDate",
+          "scopeNote",
+          "inScheme",
+          "description",
+          "code"
         ],
         "missing_values": {
-          "CODE": 220,
-          "ALTLABELS": 528,
-          "DESCRIPTION": 133,
-          "SCOPENOTE": 316
+          "altLabels": 528,
+          "hiddenLabels": 623,
+          "modifiedDate": 299,
+          "scopeNote": 316,
+          "description": 133
         },
         "duplicate_rows": 0
       },
-      "skill_skill_relations.csv": {
-        "size_kb": 159.9,
-        "rows": 5898,
+      "skillSkillRelations_en.csv": {
+        "size_kb": 969.2,
+        "rows": 5818,
         "columns": [
-          "REQUIRINGID",
-          "RELATIONTYPE",
-          "REQUIREDID"
+          "originalSkillUri",
+          "originalSkillType",
+          "relationType",
+          "relatedSkillType",
+          "relatedSkillUri"
         ],
         "missing_values": {},
         "duplicate_rows": 0
       },
-      "skills.csv": {
-        "size_kb": 7483.5,
-        "rows": 13896,
+      "skillsHierarchy_en.csv": {
+        "size_kb": 372.8,
+        "rows": 640,
         "columns": [
-          "ORIGINURI",
-          "ID",
-          "UUIDHISTORY",
-          "SKILLTYPE",
-          "REUSELEVEL",
-          "PREFERREDLABEL",
-          "ALTLABELS",
-          "DESCRIPTION",
-          "DEFINITION",
-          "SCOPENOTE"
+          "Level 0 URI",
+          "Level 0 preferred term",
+          "Level 1 URI",
+          "Level 1 preferred term",
+          "Level 2 URI",
+          "Level 2 preferred term",
+          "Level 3 URI",
+          "Level 3 preferred term",
+          "Description",
+          "Scope note",
+          "Level 0 code",
+          "Level 1 code",
+          "Level 2 code",
+          "Level 3 code"
         ],
         "missing_values": {
-          "SKILLTYPE": 6,
-          "REUSELEVEL": 5,
-          "ALTLABELS": 192,
-          "DEFINITION": 13893,
-          "SCOPENOTE": 13670
+          "Level 1 URI": 4,
+          "Level 1 preferred term": 4,
+          "Level 2 URI": 32,
+          "Level 2 preferred term": 32,
+          "Level 3 URI": 188,
+          "Level 3 preferred term": 188,
+          "Description": 133,
+          "Scope note": 316,
+          "Level 1 code": 4,
+          "Level 2 code": 32,
+          "Level 3 code": 188
         },
         "duplicate_rows": 0
       },
-      "skills_hierarchy.csv": {
-        "size_kb": 679.2,
-        "rows": 20649,
+      "skills_en.csv": {
+        "size_kb": 9064.2,
+        "rows": 13939,
         "columns": [
-          "PARENTOBJECTTYPE",
-          "PARENTID",
-          "CHILDID",
-          "CHILDOBJECTTYPE"
+          "conceptType",
+          "conceptUri",
+          "skillType",
+          "reuseLevel",
+          "preferredLabel",
+          "altLabels",
+          "hiddenLabels",
+          "status",
+          "modifiedDate",
+          "scopeNote",
+          "definition",
+          "inScheme",
+          "description"
         ],
-        "missing_values": {},
+        "missing_values": {
+          "skillType": 5,
+          "reuseLevel": 5,
+          "altLabels": 348,
+          "hiddenLabels": 13786,
+          "scopeNote": 13705,
+          "definition": 13936
+        },
         "duplicate_rows": 0
       }
     },
     "skills_summary": {
       "skill_types": {
-        "skill/competence": 10831,
-        "knowledge": 3059,
-        "nan": 6
+        "skill/competence": 10715,
+        "knowledge": 3219,
+        "nan": 5
       },
-      "rows_with_alt_labels": 13704
+      "rows_with_alt_labels": 13591
     },
-    "suitability": "Authoritative skill & occupation ontology (~13.9k skills with alt-labels, hierarchy, and skill-skill / occupation-skill relations). Powers Phase 4 skill normalization, alias resolution, and transferable skill mapping."
+    "suitability": "Authoritative skill & occupation ontology (skills_en.csv with altLabels, hierarchy, digitalSkillsCollection, and skill-skill / occupation-skill relations). Powers Phase 4 skill normalization, alias resolution, and transferable skill mapping."
   }
 }

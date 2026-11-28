@@ -152,7 +152,7 @@ def audit_role_radar(base_dir="data/raw/role_radar"):
 
 def audit_esco(base_dir="data/external/esco"):
     print("\n" + "=" * 60)
-    print("3. ESCO v1.1.1 TAXONOMY")
+    print("3. ESCO v1.2.0 TAXONOMY")
     print("=" * 60)
     csv_files = sorted(f for f in os.listdir(base_dir) if f.endswith(".csv"))
     files_info = {}
@@ -170,31 +170,33 @@ def audit_esco(base_dir="data/external/esco"):
         }
         print(f"  {fn:32s} | rows={len(df):6d} | cols={len(df.columns):2d} | dupes={dupes}")
 
-    # Specific check on skills.csv
-    skills_fp = os.path.join(base_dir, "skills.csv")
+    # Specific check on skills_en.csv (v1.2.0) or skills.csv (v1.1.1)
+    skills_fp = os.path.join(base_dir, "skills_en.csv")
+    if not os.path.exists(skills_fp):
+        skills_fp = os.path.join(base_dir, "skills.csv")
     skills_summary = {}
     if os.path.exists(skills_fp):
         sdf = pd.read_csv(skills_fp, low_memory=False)
-        if "SKILLTYPE" in sdf.columns:
-            skills_summary["skill_types"] = {
-                str(k): int(v) for k, v in sdf["SKILLTYPE"].value_counts(dropna=False).items()
-            }
-        elif "skillType" in sdf.columns:
-            skills_summary["skill_types"] = {
-                str(k): int(v) for k, v in sdf["skillType"].value_counts(dropna=False).items()
-            }
-        if "ALTLABELS" in sdf.columns:
-            skills_summary["rows_with_alt_labels"] = int(sdf["ALTLABELS"].notna().sum())
+        for type_col in ["SKILLTYPE", "skillType"]:
+            if type_col in sdf.columns:
+                skills_summary["skill_types"] = {
+                    str(k): int(v) for k, v in sdf[type_col].value_counts(dropna=False).items()
+                }
+                break
+        for alt_col in ["ALTLABELS", "altLabels"]:
+            if alt_col in sdf.columns:
+                skills_summary["rows_with_alt_labels"] = int(sdf[alt_col].notna().sum())
+                break
 
     result = {
         "downloaded": True,
-        "provenance": "European Commission ESCO v1.1.1 (via tabiya-tech/tabiya-open-dataset)",
+        "provenance": "European Commission ESCO v1.2.0 (official English CSVs via victoriano/future-of-work-data)",
         "license": "Commission Decision 2011/833/EU (free reuse with attribution; CC BY 4.0 equivalent)",
         "files": files_info,
         "skills_summary": skills_summary,
         "suitability": (
-            "Authoritative skill & occupation ontology (~13.9k skills with alt-labels, "
-            "hierarchy, and skill-skill / occupation-skill relations). "
+            "Authoritative skill & occupation ontology (skills_en.csv with altLabels, "
+            "hierarchy, digitalSkillsCollection, and skill-skill / occupation-skill relations). "
             "Powers Phase 4 skill normalization, alias resolution, and transferable skill mapping."
         ),
     }

@@ -12,7 +12,7 @@
 |---|---------|-----------|-------------|------------------------------|---------|
 | 1 | **Resume–Job Description Fit** | `data/raw/resume_job_fit/` | ✅ Yes (`train.csv`, `test.csv`) | Supervised training & evaluation | ✅ Usable with **group-stratified split** (to eliminate 476-resume leakage) |
 | 2 | **Role Radar** | `data/raw/role_radar/` | ✅ Yes (8 JSON files) | Cross-domain & gold-set evaluation | ✅ Usable as **secondary & gold-eval** benchmark (note LLM-teacher labels) |
-| 3 | **ESCO v1.1.1** | `data/external/esco/` | ✅ Yes (8 CSV files) | Skill taxonomy, aliases & relations | ✅ Ready for **Phase 4** skill normalization & semantic graph |
+| 3 | **ESCO v1.2.0** | `data/external/esco/` | ✅ Yes (10 CSV files) | Skill taxonomy, aliases & relations | ✅ Ready for **Phase 4** skill normalization & semantic graph |
 
 ---
 
@@ -81,27 +81,29 @@
 
 ---
 
-## 3. Source 3 — ESCO v1.1.1 Taxonomy
+## 3. Source 3 — ESCO v1.2.0 Taxonomy
 
 ### 3.1 Provenance & Licensing
-- **Source:** European Commission **ESCO v1.1.1** (English CSV release via [`tabiya-tech/tabiya-open-dataset`](https://github.com/tabiya-tech/tabiya-open-dataset/tree/main/tabiya-esco-v1.1.1/csv))
+- **Source:** European Commission **ESCO v1.2.0** (official English CSVs via [`victoriano/future-of-work-data`](https://github.com/victoriano/future-of-work-data/tree/main/data/raw/esco/1.2.0))
 - **License:** **Commission Decision 2011/833/EU** — free reuse for commercial and non-commercial purposes with attribution (CC BY 4.0 equivalent).
 
 ### 3.2 Structure, Missing Values & Duplicates
 | File | Rows | Cols | Duplicate Rows | Notes |
 |------|-----:|-----:|---------------:|-------|
-| `skills.csv` | 13,896 | 10 | 0 | 10,831 `skill/competence`, 3,059 `knowledge`, 6 `nan`; **13,704 rows have `ALTLABELS`** (synonyms/aliases) |
-| `skillGroups.csv` | 640 | 8 | 0 | Thematic skill groups (`CODE` missing in 220, `ALTLABELS` in 528) |
-| `skills_hierarchy.csv` | 20,649 | 4 | 0 | Parent–child skill taxonomy edges (0 missing) |
-| `skill_skill_relations.csv` | 5,898 | 3 | 0 | `REQUIRINGID` → `REQUIREDID` skill dependencies (0 missing) |
-| `occupations.csv` | 3,007 | 13 | 0 | Standardized occupations (`DEFINITION` mostly null: 2,999) |
-| `occupation_skill_relations.csv` | 123,788 | 4 | 0 | Essential & optional skills per occupation (0 missing) |
-| `occupations_hierarchy.csv` | 3,616 | 4 | 0 | Occupation hierarchy edges (0 missing) |
-| `ISCOGroups.csv` | 619 | 7 | 0 | ISCO-08 occupation group codes (`ALTLABELS` 100% null) |
+| `skills_en.csv` | 13,939 | 13 | 0 | Standardized skills, knowledge & `altLabels` synonyms |
+| `digitalSkillsCollection_en.csv` | 1,284 | 10 | 0 | Curated digital & technical skills subset |
+| `skillGroups_en.csv` | 640 | 11 | 0 | Thematic skill groups |
+| `skillsHierarchy_en.csv` | 640 | 14 | 0 | Skill hierarchy levels |
+| `broaderRelationsSkillPillar_en.csv` | 20,822 | 4 | 0 | Parent–child skill taxonomy edges (0 missing) |
+| `skillSkillRelations_en.csv` | 5,818 | 5 | 0 | Skill-to-skill dependency relations (0 missing) |
+| `occupations_en.csv` | 3,039 | 14 | 0 | Standardized occupations |
+| `occupationSkillRelations_en.csv` | 129,004 | 4 | 0 | Essential & optional skills per occupation (0 missing) |
+| `broaderRelationsOccPillar_en.csv` | 3,652 | 4 | 0 | Occupation hierarchy edges (0 missing) |
+| `ISCOGroups_en.csv` | 619 | 8 | 0 | ISCO-08 occupation group codes |
 
 ### 3.3 Suitability
-- **0 duplicate rows** across all 8 tables.
-- Provides **13,896 standardized skills** with **13,704 alternative-label sets** and **5,898 skill-to-skill relations** — directly powering **Phase 4** (skill normalization, alias resolution, and distinguishing related vs. exact skills).
+- **0 duplicate rows** across all 10 tables.
+- Provides **13,939 standardized skills** (including **1,284 digital skills**), `altLabels` synonyms, and **5,818 skill-to-skill relations** — directly powering **Phase 4** (skill normalization, alias resolution, and distinguishing related vs. exact skills).
 - **Known limitation:** ESCO is slightly slower to adopt bleeding-edge tech frameworks (e.g., newer LLM/cloud tooling), so we will pair it with an extensible custom tech-alias dictionary.
 
 ---
