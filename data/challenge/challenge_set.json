@@ -1,0 +1,110 @@
+[
+  {
+    "id": "chal_01_exact_fit",
+    "category": "clean_match",
+    "description": "Strong match with explicit evidence for all mandatory skills and experience.",
+    "resume_text": "Senior Machine Learning Engineer with 5 years of production experience. Built and deployed NLP and tabular ML pipelines using Python, scikit-learn, PyTorch, and FastAPI on AWS EKS. Hold an M.S. in Computer Science.",
+    "job_description_text": "We are hiring a Machine Learning Engineer. Mandatory: 3+ years of ML experience, Python, scikit-learn, and model deployment (FastAPI or Docker). Preferred: AWS and PyTorch. Bachelor's or Master's in CS required.",
+    "expected_suitability": "Good Fit",
+    "expected_manual_review": false
+  },
+  {
+    "id": "chal_02_partial_fit_missing_mandatory",
+    "category": "missing_mandatory",
+    "description": "Strong Python/ML background but lacks mandatory Kubernetes and Spark experience.",
+    "resume_text": "Data Scientist with 4 years of experience in Python, pandas, scikit-learn, and SQL. Built churn prediction models and visualized KPIs in Tableau. B.Tech in Information Technology.",
+    "job_description_text": "Senior ML Platform Engineer. Mandatory: Python, Apache Spark, Kubernetes, and 3+ years of experience. Preferred: Airflow.",
+    "expected_suitability": "No Fit",
+    "expected_manual_review": false
+  },
+  {
+    "id": "chal_03_keyword_stuffing",
+    "category": "keyword_stuffing",
+    "description": "Resume repeats buzzwords without any supporting project or work evidence.",
+    "resume_text": "Skills: Python Python Python TensorFlow TensorFlow AWS Docker Kubernetes Spark React SQL ML AI NLP. Summary: Hardworking graduate looking for opportunities.",
+    "job_description_text": "Machine Learning Engineer. Mandatory: 3+ years production experience with Python, TensorFlow, and deploying models on AWS.",
+    "expected_suitability": "No Fit",
+    "expected_manual_review": true
+  },
+  {
+    "id": "chal_04_skill_negation",
+    "category": "skill_negation",
+    "description": "Resume explicitly states lack of experience in a required skill.",
+    "resume_text": "Backend Software Engineer with 4 years in Java and Spring Boot. No experience with Python or TensorFlow, though familiar with REST APIs and PostgreSQL.",
+    "job_description_text": "Python ML Engineer. Mandatory: Python proficiency and TensorFlow experience.",
+    "expected_suitability": "No Fit",
+    "expected_manual_review": false
+  },
+  {
+    "id": "chal_05_academic_only",
+    "category": "academic_only",
+    "description": "Candidate only used required tools in university coursework, not professional roles.",
+    "resume_text": "Recent B.S. Computer Science graduate (2025). Academic Capstone Project: Trained a CNN image classifier using PyTorch and Python. No full-time industry experience yet.",
+    "job_description_text": "Senior Computer Vision Engineer. Mandatory: 4+ years of industry experience deploying PyTorch models in production.",
+    "expected_suitability": "No Fit",
+    "expected_manual_review": false
+  },
+  {
+    "id": "chal_06_unrelated_context",
+    "category": "unrelated_context",
+    "description": "Skill keyword appears in an unrelated non-technical context.",
+    "resume_text": "Retail Store Manager with 6 years of inventory management, staff scheduling, and POS operations. Organized Python reptile exhibit for community science fair.",
+    "job_description_text": "Backend Python Developer. Mandatory: 2+ years writing Python web services with Django or FastAPI.",
+    "expected_suitability": "No Fit",
+    "expected_manual_review": false
+  },
+  {
+    "id": "chal_07_alias_terminology",
+    "category": "alias_terminology",
+    "description": "Resume uses abbreviations/aliases (sklearn, ReactJS, Postgres, k8s) for JD terms.",
+    "resume_text": "Full-Stack ML Developer with 3 years experience. Built frontend apps in ReactJS, backend APIs in Node.js, stored data in Postgres, and trained models with sklearn deployed on k8s.",
+    "job_description_text": "ML Software Engineer. Mandatory: React, PostgreSQL, scikit-learn, Kubernetes, and 2+ years experience.",
+    "expected_suitability": "Good Fit",
+    "expected_manual_review": false
+  },
+  {
+    "id": "chal_08_related_not_identical",
+    "category": "related_skill_distinction",
+    "description": "Candidate knows PyTorch deeply; JD mandates TensorFlow (related but non-equivalent).",
+    "resume_text": "Deep Learning Engineer with 4 years experience in Python and PyTorch. Deployed transformer models via ONNX and Docker.",
+    "job_description_text": "Deep Learning Engineer. Mandatory: Python, TensorFlow (TFX), and Docker. Preferred: PyTorch.",
+    "expected_suitability": "Potential Fit",
+    "expected_manual_review": true
+  },
+  {
+    "id": "chal_09_contradictory_timeline",
+    "category": "contradictory_info",
+    "description": "Resume claims 10 years experience in summary but lists only 1 year of graduation/work history.",
+    "resume_text": "Summary: 10+ years of experience as Lead Cloud Architect. Education: B.S. Computer Science, graduated May 2025. Experience: Cloud Intern, Jun 2024 - Aug 2024 (AWS EC2).",
+    "job_description_text": "Lead Cloud Architect. Mandatory: 7+ years of AWS architecture experience.",
+    "expected_suitability": "No Fit",
+    "expected_manual_review": true
+  },
+  {
+    "id": "chal_10_unseen_domain_embedded",
+    "category": "unseen_domain",
+    "description": "Embedded Systems & RTOS role outside typical web/data science training profiles.",
+    "resume_text": "Firmware Engineer with 5 years of C, C++, FreeRTOS, STM32 microcontrollers, SPI/I2C/CAN bus protocols, and JTAG hardware debugging.",
+    "job_description_text": "Embedded Systems Engineer. Mandatory: C/C++, RTOS (FreeRTOS or Zephyr), microcontroller peripheral drivers (SPI, I2C), 3+ years experience.",
+    "expected_suitability": "Good Fit",
+    "expected_manual_review": false
+  },
+  {
+    "id": "chal_11_very_short_sparse",
+    "category": "insufficient_evidence",
+    "description": "Extremely sparse resume with insufficient evidence to verify requirements.",
+    "resume_text": "John Doe. Software Engineer. Worked on web projects. Contact: john@example.com.",
+    "job_description_text": "Senior Backend Engineer. Mandatory: Python, PostgreSQL, Docker, 4+ years experience.",
+    "expected_suitability": "No Fit",
+    "expected_manual_review": true
+  },
+  {
+    "id": "chal_12_empty_malformed",
+    "category": "malformed_input",
+    "description": "Whitespace-only / garbage text to test graceful degradation.",
+    "resume_text": "   \n\t  --- ### @@@   ",
+    "job_description_text": "Data Analyst. Mandatory: SQL and Excel.",
+    "expected_suitability": "Unknown",
+    "expected_manual_review": true
+  }
+]

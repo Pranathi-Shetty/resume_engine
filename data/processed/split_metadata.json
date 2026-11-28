@@ -1,0 +1,41 @@
+{
+  "total_clean_rows": 7993,
+  "total_unique_resumes": 643,
+  "total_unique_jds": 351,
+  "split_method": "StratifiedGroupKFold (grouped by resume_hash, stratified by label_id)",
+  "random_state": 42,
+  "splits": {
+    "train": {
+      "rows": 5721,
+      "unique_resumes": 459,
+      "class_distribution": {
+        "No Fit": 2859,
+        "Potential Fit": 1431,
+        "Good Fit": 1431
+      }
+    },
+    "val": {
+      "rows": 1136,
+      "unique_resumes": 97,
+      "class_distribution": {
+        "No Fit": 570,
+        "Potential Fit": 283,
+        "Good Fit": 283
+      }
+    },
+    "test": {
+      "rows": 1136,
+      "unique_resumes": 87,
+      "class_distribution": {
+        "No Fit": 570,
+        "Potential Fit": 284,
+        "Good Fit": 282
+      }
+    }
+  },
+  "cross_split_resume_overlap": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  }
+}
