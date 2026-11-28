@@ -33,15 +33,15 @@ env/
 *.ipynb_metadata/
 
 # --- Data (track structure, not large files) ---
-data/raw/*.csv
-data/raw/*.json
-data/raw/*.pdf
-data/processed/*.csv
-data/processed/*.pkl
-data/processed/*.parquet
-data/external/*.csv
-data/external/*.json
-data/challenge/*.csv
+data/raw/**/*.csv
+data/raw/**/*.json
+data/raw/**/*.pdf
+data/processed/**/*.csv
+data/processed/**/*.pkl
+data/processed/**/*.parquet
+data/external/**/*.csv
+data/external/**/*.json
+data/challenge/**/*.csv
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 !data/external/.gitkeep

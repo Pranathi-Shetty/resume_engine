@@ -1,4 +1,4 @@
- #RESUME_ENGINE - Intelligent Candidate–Job Suitability & Evidence Engine
+ ## RESUME_ENGINE - Intelligent Candidate–Job Suitability & Evidence Engine
 
 > *Beyond Keywords. Towards Intelligent Matching.*
 

@@ -1,0 +1,42 @@
+{
+    "data/raw/resume_job_fit/test.csv": {
+        "rows": 1759,
+        "columns": 3,
+        "column_names": [
+            "resume_text",
+            "job_description_text",
+            "label"
+        ],
+        "missing_values": {
+            "resume_text": 0,
+            "job_description_text": 0,
+            "label": 0
+        },
+        "duplicate_rows": 0,
+        "unique_values": {
+            "resume_text": 477,
+            "job_description_text": 71,
+            "label": 3
+        }
+    },
+    "data/raw/resume_job_fit/train.csv": {
+        "rows": 6241,
+        "columns": 3,
+        "column_names": [
+            "resume_text",
+            "job_description_text",
+            "label"
+        ],
+        "missing_values": {
+            "resume_text": 0,
+            "job_description_text": 0,
+            "label": 0
+        },
+        "duplicate_rows": 1,
+        "unique_values": {
+            "resume_text": 642,
+            "job_description_text": 280,
+            "label": 3
+        }
+    }
+}
