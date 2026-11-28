@@ -1,0 +1,85 @@
+# ============================================================
+# CIEE .gitignore
+# ============================================================
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# --- Virtual Environments ---
+venv/
+env/
+.venv/
+.env/
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+*.ipynb_metadata/
+
+# --- Data (track structure, not large files) ---
+data/raw/*.csv
+data/raw/*.json
+data/raw/*.pdf
+data/processed/*.csv
+data/processed/*.pkl
+data/processed/*.parquet
+data/external/*.csv
+data/external/*.json
+data/challenge/*.csv
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/external/.gitkeep
+!data/challenge/.gitkeep
+
+# --- Trained Models ---
+models/*.pkl
+models/*.joblib
+models/*.bin
+models/*.pt
+!models/.gitkeep
+
+# --- Sentence-Transformers Cache ---
+.cache/
+sentence_transformers/
+
+# --- spaCy Models ---
+en_core_web_*
+
+# --- MLflow ---
+mlruns/
+mlflow.db
+
+# --- SHAP ---
+*.shap
+
+# --- Reports (keep markdown, ignore generated images) ---
+reports/figures/*.png
+reports/figures/*.jpg
+reports/figures/*.svg
+!reports/figures/.gitkeep
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Secrets ---
+*.env
+.env.*
+secrets.yaml
