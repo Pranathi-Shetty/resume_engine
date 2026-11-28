@@ -1,0 +1,152 @@
+{
+  "class_counts": {
+    "No Fit": 2859,
+    "Potential Fit": 1431,
+    "Good Fit": 1431
+  },
+  "pairs_per_resume": {
+    "min": 1,
+    "median": 7.0,
+    "mean": 12.46,
+    "max": 82
+  },
+  "pairs_per_jd": {
+    "min": 1,
+    "median": 10.5,
+    "mean": 16.35,
+    "max": 82
+  },
+  "length_vs_label": {
+    "resume_words_by_label": {
+      "No Fit": 608.0,
+      "Potential Fit": 614.0,
+      "Good Fit": 619.0
+    },
+    "resume_kw_H": 0.207,
+    "resume_kw_p": 0.9017759255858946,
+    "jd_words_by_label": {
+      "No Fit": 308.0,
+      "Potential Fit": 306.0,
+      "Good Fit": 351.0
+    },
+    "jd_kw_H": 47.481,
+    "jd_kw_p": 4.8926799385377276e-11
+  },
+  "lexical_similarity_by_label": {
+    "tfidf_mean": {
+      "No Fit": 0.064,
+      "Potential Fit": 0.0821,
+      "Good Fit": 0.0901
+    },
+    "tfidf_std": {
+      "No Fit": 0.0485,
+      "Potential Fit": 0.0569,
+      "Good Fit": 0.0613
+    },
+    "tfidf_kw_H": 289.112,
+    "tfidf_kw_p": 1.659722862618833e-63,
+    "jaccard_mean": {
+      "No Fit": 0.0667,
+      "Potential Fit": 0.0707,
+      "Good Fit": 0.0788
+    },
+    "jaccard_kw_H": 220.238,
+    "jaccard_kw_p": 1.4994890130485953e-48
+  },
+  "experience_and_degree": {
+    "resume_no_explicit_years_pct": 60.8,
+    "jd_no_explicit_years_pct": 32.1,
+    "resume_has_degree_pct": 56.7,
+    "jd_mentions_degree_pct": 77.5,
+    "degree_chi2": 1.388,
+    "degree_p": 0.4994903730832043
+  },
+  "resume_level_skew": {
+    "total_unique_resumes_in_train": 459,
+    "resumes_with_100pct_no_fit": 92,
+    "pct_resumes_100pct_no_fit": 20.0,
+    "median_good_fit_rate_per_resume": 0.182
+  },
+  "top_skill_coverage_pct": {
+    "python": {
+      "resumes_pct": 25.8,
+      "jds_pct": 17.5
+    },
+    "sql": {
+      "resumes_pct": 47.4,
+      "jds_pct": 25.1
+    },
+    "java": {
+      "resumes_pct": 28.8,
+      "jds_pct": 14.9
+    },
+    "javascript": {
+      "resumes_pct": 23.1,
+      "jds_pct": 12.3
+    },
+    "aws": {
+      "resumes_pct": 13.6,
+      "jds_pct": 20.2
+    },
+    "azure": {
+      "resumes_pct": 7.4,
+      "jds_pct": 10.0
+    },
+    "docker": {
+      "resumes_pct": 5.1,
+      "jds_pct": 8.8
+    },
+    "kubernetes": {
+      "resumes_pct": 2.6,
+      "jds_pct": 5.9
+    },
+    "react": {
+      "resumes_pct": 3.0,
+      "jds_pct": 6.4
+    },
+    "excel": {
+      "resumes_pct": 45.3,
+      "jds_pct": 20.7
+    },
+    "tableau": {
+      "resumes_pct": 15.6,
+      "jds_pct": 2.3
+    },
+    "spark": {
+      "resumes_pct": 6.3,
+      "jds_pct": 4.4
+    },
+    "tensorflow": {
+      "resumes_pct": 1.8,
+      "jds_pct": 1.2
+    },
+    "pytorch": {
+      "resumes_pct": 0.0,
+      "jds_pct": 0.6
+    },
+    "scikit-learn": {
+      "resumes_pct": 2.4,
+      "jds_pct": 0.2
+    },
+    "machine learning": {
+      "resumes_pct": 6.9,
+      "jds_pct": 4.1
+    },
+    "data analysis": {
+      "resumes_pct": 19.8,
+      "jds_pct": 3.8
+    },
+    "project management": {
+      "resumes_pct": 21.9,
+      "jds_pct": 4.8
+    },
+    "agile": {
+      "resumes_pct": 21.4,
+      "jds_pct": 21.7
+    },
+    "linux": {
+      "resumes_pct": 16.8,
+      "jds_pct": 2.0
+    }
+  }
+}
