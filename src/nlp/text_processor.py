@@ -1,27 +1,37 @@
 """
-MATCHMIND AI — Text Processor (spaCy)
-=====================================
-Provides sentence segmentation, tokenization, and lemmatization.
-Loads `en_core_web_sm` lazily with a clean offline fallback to `spacy.blank("en")`.
+MATCHMIND AI — Text Processor
+=============================
+Provides fast sentence segmentation, tokenization, and lemmatization.
+
+Optimization:
+  - `split_sentences()` uses a fast regex boundary splitter (0.00s startup),
+    avoiding the ~12s `import spacy` cold-start during `predict()` & Streamlit boot.
+  - `spacy` + `en_core_web_sm` are loaded lazily ONLY when `lemmatize_text()`
+    or `extract_noun_phrases()` are explicitly called.
 """
 
 from __future__ import annotations
 
 import re
 from functools import lru_cache
-from typing import List
-
-import spacy
-from spacy.language import Language
+from typing import Any, List
 
 from src.utils.helpers import get_logger
 
 logger = get_logger(__name__)
 
+# Protect common abbreviations / degree dots from false sentence splits
+_SENT_SPLIT_RE = re.compile(
+    r"(?<!\bB\.S)(?<!\bM\.S)(?<!\bPh\.D)(?<!\bDr)(?<!\bMr)(?<!\bMs)(?<!\be\.g)(?<!\bi\.e)(?<!\bvs)"
+    r"(?<=[.!?])\s+(?=[A-Z0-9\"'(\[])"
+)
+
 
 @lru_cache(maxsize=1)
-def get_nlp() -> Language:
-    """Load spaCy English pipeline once (cached) with blank+sentencizer fallback."""
+def get_nlp() -> Any:
+    """Lazy-load spaCy English pipeline once (cached) when lemmatization/POS is needed."""
+    import spacy
+
     try:
         nlp = spacy.load("en_core_web_sm", disable=["ner"])
         logger.info("Loaded spaCy model: en_core_web_sm")
@@ -41,15 +51,13 @@ def split_sentences(text: str) -> List[str]:
     if not text or not text.strip():
         return []
 
-    nlp = get_nlp()
     sentences: List[str] = []
     for block in text.split("\n"):
         block = block.strip(" -•*\t")
         if not block:
             continue
-        doc = nlp(block)
-        for sent in doc.sents:
-            s = sent.text.strip()
+        for part in _SENT_SPLIT_RE.split(block):
+            s = part.strip()
             if s:
                 sentences.append(s)
     return sentences

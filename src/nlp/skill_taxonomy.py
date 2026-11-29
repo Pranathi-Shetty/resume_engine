@@ -15,9 +15,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
+import joblib
 import pandas as pd
 
-from src.utils.helpers import EXTERNAL_DATA_DIR, get_logger
+from src.utils.helpers import EXTERNAL_DATA_DIR, MODELS_DIR, ensure_directory, get_logger
 
 logger = get_logger(__name__)
 
@@ -177,18 +178,33 @@ class SkillTaxonomy:
             logger.warning(f"ESCO skills_en.csv not found at {skills_path}; using custom taxonomy only.")
             return
 
+        cache_path = MODELS_DIR / "esco_taxonomy_cache.joblib"
+        csv_mtime = skills_path.stat().st_mtime
+        if cache_path.exists():
+            try:
+                cached = joblib.load(cache_path)
+                if cached.get("mtime") == csv_mtime:
+                    self.canonical_skills = cached["canonical_skills"]
+                    self.alias_to_canonical = cached["alias_to_canonical"]
+                    self.esco_loaded = True
+                    logger.info(
+                        f"SkillTaxonomy loaded from cache: {len(self.canonical_skills)} canonical skills, "
+                        f"{len(self.alias_to_canonical)} total aliases"
+                    )
+                    return
+            except Exception:
+                pass
+
         df = pd.read_csv(skills_path, usecols=["preferredLabel", "altLabels"], low_memory=False)
-        for _, row in df.iterrows():
-            pref = str(row["preferredLabel"]).strip()
-            if not pref or pref == "nan":
+        for pref, alts in zip(df["preferredLabel"], df["altLabels"]):
+            pref_str = str(pref).strip()
+            if not pref_str or pref_str == "nan":
                 continue
-            pref_lower = pref.lower()
-            # Keep custom canonical casing if already defined
-            canonical = self.alias_to_canonical.get(pref_lower, pref)
+            pref_lower = pref_str.lower()
+            canonical = self.alias_to_canonical.get(pref_lower, pref_str)
             self.canonical_skills.add(canonical)
             self.alias_to_canonical.setdefault(pref_lower, canonical)
 
-            alts = row.get("altLabels")
             if isinstance(alts, str) and alts.strip():
                 for alt in alts.split("\n"):
                     alt_clean = alt.strip().lower()
@@ -196,6 +212,19 @@ class SkillTaxonomy:
                         self.alias_to_canonical.setdefault(alt_clean, canonical)
 
         self.esco_loaded = True
+        try:
+            ensure_directory(cache_path.parent)
+            joblib.dump(
+                {
+                    "mtime": csv_mtime,
+                    "canonical_skills": self.canonical_skills,
+                    "alias_to_canonical": self.alias_to_canonical,
+                },
+                cache_path,
+                compress=0,
+            )
+        except Exception:
+            pass
         logger.info(
             f"SkillTaxonomy ready: {len(self.canonical_skills)} canonical skills, "
             f"{len(self.alias_to_canonical)} total aliases (ESCO loaded={self.esco_loaded})"

@@ -54,6 +54,7 @@ models/*.pkl
 models/*.joblib
 models/*.bin
 models/*.pt
+models/minilm_onnx/
 !models/.gitkeep
 
 # --- Sentence-Transformers Cache ---

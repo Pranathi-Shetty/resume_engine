@@ -21,6 +21,8 @@ regex>=2024.1.1            # Advanced regex
 # --- Semantic Matching ---
 sentence-transformers>=2.5.0  # all-MiniLM-L6-v2 embeddings
 torch>=2.2.0               # Required by sentence-transformers
+onnxruntime>=1.18.0        # Fast MiniLM inference without torch startup
+tokenizers>=0.19.0         # Fast Rust tokenizer for ONNX MiniLM
 
 # --- Skill Taxonomy ---
 # ESCO data loaded from CSV/JSON files (no package needed)
