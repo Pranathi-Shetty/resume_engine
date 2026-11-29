@@ -108,6 +108,16 @@ streamlit run app/streamlit_app.py
 ```
 The UI supports **Single-Candidate Assessment** (PDF, DOCX, TXT upload or pasted text + JD) and **Multi-Candidate Comparison** against a shared JD, displaying all suitability outputs, verbatim evidence with `related_skill_found`, class probabilities, uncertainty alerts, recommendations, and downloadable JSON/Markdown reports.
 
+### Docker & Hugging Face Spaces Deployment (Full ML Stack)
+```bash
+# Local Docker run (serves Streamlit on port 7860)
+docker build -t resume-engine .
+docker run -p 7860:7860 resume-engine
+
+# Deploy to Hugging Face Spaces (Docker SDK; uses HF_TOKEN or `huggingface_hub.login()`)
+python scripts/deploy_hf_space.py
+```
+
 ---
 
 ## 4. Dataset Preparation Methodology & Audit
@@ -282,6 +292,6 @@ All tests span 8 modules: [`test_app.py`](tests/test_app.py), [`test_data.py`](t
 
 ## 12. AI Usage Disclosure & License
 
-AI coding assistance (Google Antigravity / Claude & Gemini) was used during development for scaffolding modules, debugging, refactoring, and drafting documentation. All datasets, preprocessing pipelines, ML training runs, ablations, robustness studies, and `pytest` validations were executed and verified locally by the developer. **External LLM APIs are never used for predictions inside Resume Engine.**
+AI coding assistance (Google Antigravity) was used during development for scaffolding modules, debugging, refactoring, and drafting documentation. All datasets, preprocessing pipelines, ML training runs, ablations, robustness studies, and `pytest` validations were executed and verified locally by the developer. **External LLM APIs are never used for predictions inside Resume Engine.**
 
 Licensed under the **MIT License** — see [`LICENSE`](LICENSE).
