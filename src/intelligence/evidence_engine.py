@@ -218,14 +218,22 @@ def build_experience_and_qualification_evidence(
                 confidence=0.85,
             ))
 
-    # 3. Certifications
+    # 3. Certifications (determine mandatory vs preferred from parsed JD clauses)
+    mand_blob = "\n".join(parsed_jd.mandatory_clauses).lower()
+    pref_blob = "\n".join(parsed_jd.preferred_clauses).lower()
     cand_certs_lower = {c.lower() for c in parsed_res.certifications}
     for req_cert in parsed_jd.required_certifications:
-        if req_cert.lower() in cand_certs_lower:
+        cert_low = req_cert.lower()
+        cert_priority = (
+            "mandatory"
+            if cert_low in mand_blob
+            else ("preferred" if cert_low in pref_blob else "preferred")
+        )
+        if cert_low in cand_certs_lower:
             items.append(EvidenceItem(
                 requirement=f"Certification: {req_cert}",
                 category="certification",
-                priority="preferred",
+                priority=cert_priority,
                 status="SATISFIED",
                 extracted_evidence=f"Found certification '{req_cert}'",
                 section="certifications",
@@ -235,11 +243,70 @@ def build_experience_and_qualification_evidence(
             items.append(EvidenceItem(
                 requirement=f"Certification: {req_cert}",
                 category="certification",
-                priority="preferred",
+                priority=cert_priority,
                 status="UNKNOWN",
                 extracted_evidence="No explicit supporting evidence",
                 section="none",
                 confidence=0.0,
             ))
+
+    return items
+
+
+def build_unextracted_requirement_evidence(
+    parsed_jd: ParsedJobDescription,
+    taxonomy: Optional[SkillTaxonomy] = None,
+) -> List[EvidenceItem]:
+    """
+    Represent mandatory or preferred JD clauses that yielded zero structured
+    skill, experience, degree, or certification items as explicit `UNKNOWN`
+    items rather than silently omitting them.
+    """
+    import re
+    from src.nlp.skill_extractor import extract_skills_from_text
+    from src.parsing.job_parser import MIN_YEARS_RE
+    from src.parsing.resume_parser import CERT_RE, DEGREE_LEVELS
+
+    tax = taxonomy or get_taxonomy()
+    items: List[EvidenceItem] = []
+
+    def _clause_has_structured_match(clause: str) -> bool:
+        if extract_skills_from_text(clause, taxonomy=tax, enable_fuzzy=False):
+            return True
+        if MIN_YEARS_RE.search(clause):
+            return True
+        if any(pat.search(clause) for _, _, pat in DEGREE_LEVELS):
+            return True
+        if CERT_RE.search(clause):
+            return True
+        return False
+
+    cue_prefix_re = re.compile(
+        r"^(?:mandatory|required|preferred|nice\s+to\s+have|bonus|desired|desirable|optional)\s*:\s*",
+        re.IGNORECASE,
+    )
+    boilerplate_re = re.compile(
+        r"^(?:must\s+have|required|preferred|bonus|plus|advantage)\.?$",
+        re.IGNORECASE,
+    )
+
+    for priority, clauses in [
+        ("mandatory", parsed_jd.mandatory_clauses),
+        ("preferred", parsed_jd.preferred_clauses),
+    ]:
+        for clause in clauses:
+            cleaned = cue_prefix_re.sub("", clause).strip()
+            if len(cleaned.split()) < 2 or boilerplate_re.match(cleaned):
+                continue
+            if not _clause_has_structured_match(clause):
+                items.append(EvidenceItem(
+                    requirement=cleaned[:120] + ("..." if len(cleaned) > 120 else ""),
+                    category="requirement",
+                    priority=priority,
+                    status="UNKNOWN",
+                    extracted_evidence="Unextracted JD requirement (outside skill/experience/degree taxonomy); verify manually",
+                    section="none",
+                    confidence=0.0,
+                ))
 
     return items

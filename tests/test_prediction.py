@@ -16,6 +16,7 @@ import zipfile
 from pathlib import Path
 
 import pymupdf
+import pytest
 
 from src.models.predict import predict
 
@@ -116,6 +117,45 @@ def test_predict_accepts_docx_bytes():
     res = predict(buf.getvalue(), "Python Backend Engineer. Mandatory: Python, FastAPI.", filename="resume.docx")
     assert "Python" in res["matched_skills"]
     assert res["suitability"] != "Unknown"
+
+
+def test_class_probabilities_score_and_confidence_consistency():
+    resume = (
+        "Summary\nSenior ML Engineer with 5 years experience.\n"
+        "Experience\nJan 2020 - Dec 2024: Production ML pipelines using Python, scikit-learn, and FastAPI on AWS.\n"
+        "Education\nM.S. in Computer Science"
+    )
+    jd = (
+        "Machine Learning Engineer\n"
+        "Mandatory: Python, scikit-learn, FastAPI, 3+ years experience. Bachelor's degree required."
+    )
+    res = predict(resume, jd)
+    conf = res["confidence_assessment"]
+    probs = conf["class_probabilities"]
+
+    assert set(probs.keys()) == {"No Fit", "Potential Fit", "Good Fit"}
+    assert sum(probs.values()) == pytest.approx(1.0, abs=1e-4)
+    assert conf["model_confidence"] == pytest.approx(max(probs.values()), abs=1e-4)
+
+    expected_score = probs["Potential Fit"] * 50.0 + probs["Good Fit"] * 100.0
+    assert res["matching_score"] == pytest.approx(expected_score, abs=0.15)
+    assert isinstance(json.dumps(res), str)
+
+
+def test_related_skill_visibility_and_cert_priority_in_predict():
+    resume = (
+        "Deep Learning Engineer with 4 years experience.\n"
+        "Experience\nJan 2021 - Dec 2024: Built models with Python, PyTorch, Docker."
+    )
+    jd = (
+        "Deep Learning Engineer\n"
+        "Mandatory: Python, TensorFlow, Docker, PMP certification."
+    )
+    res = predict(resume, jd)
+    by_req = {it["requirement"]: it for it in res["requirement_assessment"]}
+    assert by_req["TensorFlow"]["related_skill_found"] == "PyTorch"
+    assert by_req["Certification: PMP"]["priority"] == "mandatory"
+    assert isinstance(json.dumps(res), str)
 
     bad_jd_res = predict("Experienced Python Engineer with 5 years experience.", "   ")
     assert bad_jd_res["suitability"] == "Unknown"

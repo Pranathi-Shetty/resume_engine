@@ -20,10 +20,10 @@ def test_streamlit_app_boots_and_runs_prediction():
     assert len(at.text_area) >= 2
     at.text_area[0].set_value(
         "Summary\nSenior ML Engineer with 5 years experience.\n"
-        "Experience\nJan 2020 - Dec 2024: Python, scikit-learn, FastAPI on AWS."
+        "Experience\nJan 2020 - Dec 2024: Python, scikit-learn, PyTorch, FastAPI on AWS."
     )
     at.text_area[1].set_value(
-        "ML Engineer\nMandatory: Python, scikit-learn, FastAPI, 3+ years experience."
+        "ML Engineer\nMandatory: Python, scikit-learn, TensorFlow, FastAPI, 3+ years experience."
     )
     # Click "Analyze candidate suitability"
     analyze_btns = [b for b in at.button if "Analyze" in b.label]
@@ -32,3 +32,9 @@ def test_streamlit_app_boots_and_runs_prediction():
 
     assert not at.exception
     assert len(at.metric) >= 4
+    assert len(at.dataframe) >= 1
+    df = at.dataframe[0].value
+    assert "related_skill_found" in df.columns
+    tf_rows = df[df["requirement"] == "TensorFlow"]
+    assert len(tf_rows) == 1
+    assert tf_rows.iloc[0]["related_skill_found"] == "PyTorch"

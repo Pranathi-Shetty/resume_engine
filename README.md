@@ -149,7 +149,7 @@ python scripts/run_perturbation_study.py
 ```bash
 pytest tests/ -v
 ```
-All **47/47 tests** pass across `test_app.py`, `test_data.py`, `test_features.py`, `test_parsing.py`, `test_prediction.py`, `test_robustness.py`, and `test_skills.py` + `test_uncertainty.py`.
+All **52/52 tests** pass across `test_app.py`, `test_data.py`, `test_features.py`, `test_parsing.py`, `test_prediction.py`, `test_robustness.py`, and `test_skills.py` + `test_uncertainty.py`.
 
 ### 4. Launch the Streamlit Application
 ```bash

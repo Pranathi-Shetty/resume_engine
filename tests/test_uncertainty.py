@@ -119,5 +119,82 @@ def test_recommendations_never_encourage_stuffing():
     assert "concrete project" in joined or "verifiable" in joined
     assert "stuff" not in joined
 
+
+def test_mandatory_certification_priority_and_gating():
+    resume = "Senior Project Manager with 5 years experience leading agile software teams."
+    jd = "Program Manager\nMandatory: Must have PMP certification and 3+ years experience."
+    pr = parse_resume(resume)
+    pj = parse_job_description(jd)
+    tax = SkillTaxonomy(load_esco=False)
+    r_sk = extract_skills_from_text(pr.clean_text, sections=pr.sections, taxonomy=tax, enable_fuzzy=False)
+
+    ver = verify_requirements(
+        pr, r_sk, pj,
+        jd_mand_skills=set(),
+        jd_pref_skills=set(),
+        jd_all_skills=set(),
+        taxonomy=tax,
+    )
+    cert_items = [it for it in ver.items if it.category == "certification"]
+    assert len(cert_items) == 1
+    assert cert_items[0].priority == "mandatory"
+    assert cert_items[0].status == "UNKNOWN"
+    assert cert_items[0].requirement in ver.missing_mandatory_requirements
+    assert ver.mandatory_gate_triggered is True
+
+
+def test_preferred_certification_priority_does_not_gate():
+    resume = "Cloud Engineer with 4 years experience.\nExperience\nJan 2021 - Dec 2024: Built Python and AWS services."
+    jd = (
+        "Cloud Engineer\n"
+        "Mandatory: Must have Python and AWS.\n"
+        "Preferred: AWS Certified Solutions Architect is a plus."
+    )
+    pr = parse_resume(resume)
+    pj = parse_job_description(jd)
+    tax = SkillTaxonomy(load_esco=False)
+    r_sk = extract_skills_from_text(pr.clean_text, sections=pr.sections, taxonomy=tax, enable_fuzzy=False)
+
+    ver = verify_requirements(
+        pr, r_sk, pj,
+        jd_mand_skills={"Python", "AWS"},
+        jd_pref_skills=set(),
+        jd_all_skills={"Python", "AWS"},
+        taxonomy=tax,
+    )
+    cert_items = [it for it in ver.items if it.category == "certification"]
+    assert len(cert_items) == 1
+    assert cert_items[0].priority == "preferred"
+    assert cert_items[0].status == "UNKNOWN"
+    assert cert_items[0].requirement not in ver.missing_mandatory_requirements
+    assert ver.mandatory_gate_triggered is False
+
+
+def test_unextracted_jd_requirements_marked_unknown():
+    resume = "Software Engineer with 4 years experience in Python and PostgreSQL."
+    jd = (
+        "Senior Engineer\n"
+        "Mandatory: Python and PostgreSQL.\n"
+        "Mandatory: Strong cross-functional stakeholder alignment and on-call incident leadership.\n"
+        "Preferred: Experience mentoring junior staff."
+    )
+    pr = parse_resume(resume)
+    pj = parse_job_description(jd)
+    tax = SkillTaxonomy(load_esco=False)
+    r_sk = extract_skills_from_text(pr.clean_text, sections=pr.sections, taxonomy=tax, enable_fuzzy=False)
+
+    ver = verify_requirements(
+        pr, r_sk, pj,
+        jd_mand_skills={"Python", "PostgreSQL"},
+        jd_pref_skills=set(),
+        jd_all_skills={"Python", "PostgreSQL"},
+        taxonomy=tax,
+    )
+    unext = [it for it in ver.items if it.category == "requirement"]
+    assert len(unext) >= 2
+    assert all(it.status == "UNKNOWN" for it in unext)
+    assert any(it.priority == "mandatory" and "stakeholder" in it.requirement.lower() for it in unext)
+    assert any(it.priority == "preferred" and "mentoring" in it.requirement.lower() for it in unext)
+
     expl = generate_explanations("No Fit", 35.0, pr, pj, ver, {"manual_review_required": True, "abstention_reasons": ["Keyword stuffing"]})
     assert len(expl) >= 3

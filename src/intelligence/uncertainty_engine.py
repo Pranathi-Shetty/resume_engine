@@ -56,6 +56,14 @@ def assess_uncertainty(
         )
     if verification.related_skills_matched and verification.missing_mandatory_requirements:
         reasons.append("Transferable/related skills found instead of exact mandatory requirements.")
+    unextracted_mandatory = [
+        it for it in verification.items
+        if it.category == "requirement" and it.priority == "mandatory" and it.status == "UNKNOWN"
+    ]
+    if unextracted_mandatory:
+        reasons.append(
+            f"{len(unextracted_mandatory)} mandatory JD requirement clause(s) could not be automatically verified."
+        )
 
     # Evidence completeness across verified items
     if verification.items:
@@ -80,6 +88,11 @@ def assess_uncertainty(
         "reliability": reliability,
         "manual_review_required": manual_review_required,
         "abstention_reasons": reasons,
+        "class_probabilities": {
+            "No Fit": round(float(probs[0]), 6),
+            "Potential Fit": round(float(probs[1]), 6),
+            "Good Fit": round(float(probs[2]), 6),
+        },
         "calibration_note": (
             "Model confidence reflects classifier certainty on proxy fit labels, "
             "not probability of successful employment."

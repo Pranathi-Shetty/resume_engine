@@ -23,6 +23,7 @@ from src.intelligence.evidence_engine import (
     EvidenceItem,
     build_experience_and_qualification_evidence,
     build_skill_evidence,
+    build_unextracted_requirement_evidence,
 )
 from src.nlp.skill_extractor import ExtractedSkill
 from src.nlp.skill_taxonomy import SkillTaxonomy
@@ -74,7 +75,8 @@ def verify_requirements(
                 item.confidence = min(item.confidence, 0.65)
 
     exp_qual_items = build_experience_and_qualification_evidence(parsed_res, parsed_jd)
-    all_items = skill_items + exp_qual_items
+    unextracted_items = build_unextracted_requirement_evidence(parsed_jd, taxonomy=taxonomy)
+    all_items = skill_items + exp_qual_items + unextracted_items
 
     matched_skills = [
         it.requirement for it in skill_items if it.status in {"SATISFIED", "PARTIALLY_SATISFIED"}
@@ -94,9 +96,9 @@ def verify_requirements(
             if it.status in {"NOT_SATISFIED", "CONFLICTING_EVIDENCE"}:
                 missing_mandatory.append(it.requirement)
                 gate_reasons.append(f"Mandatory requirement '{it.requirement}' is {it.status}.")
-            elif it.status == "UNKNOWN" and it.category == "skill":
+            elif it.status == "UNKNOWN" and it.category in {"skill", "certification"}:
                 missing_mandatory.append(it.requirement)
-                gate_reasons.append(f"Mandatory skill '{it.requirement}' has no supporting evidence (UNKNOWN).")
+                gate_reasons.append(f"Mandatory {it.category} '{it.requirement}' has no supporting evidence (UNKNOWN).")
             elif it.status == "PARTIALLY_SATISFIED" and it.category == "skill":
                 gate_reasons.append(f"Mandatory skill '{it.requirement}' is only PARTIALLY_SATISFIED.")
 

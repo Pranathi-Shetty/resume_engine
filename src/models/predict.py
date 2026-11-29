@@ -98,6 +98,11 @@ def _malformed_response(reason: str) -> Dict[str, Any]:
             "reliability": "Low",
             "manual_review_required": True,
             "abstention_reasons": [reason],
+            "class_probabilities": {
+                "No Fit": 0.0,
+                "Potential Fit": 0.0,
+                "Good Fit": 0.0,
+            },
             "calibration_note": (
                 "Model confidence reflects classifier certainty on proxy fit labels, "
                 "not probability of successful employment."

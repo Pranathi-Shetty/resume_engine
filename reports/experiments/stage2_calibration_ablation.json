@@ -1,0 +1,230 @@
+{
+  "calibration_comparison": [
+    {
+      "name": "Raw Balanced HGB",
+      "train_macro_f1": 0.9223,
+      "test_accuracy": 0.7562,
+      "test_macro_f1": 0.7468,
+      "overfit_gap": 0.1755,
+      "per_class_f1": {
+        "No Fit": 0.792,
+        "Potential Fit": 0.6756,
+        "Good Fit": 0.7727
+      },
+      "roc_auc_ovr": 0.9031,
+      "log_loss": 0.5899,
+      "brier_score": 0.3461,
+      "good_fit_ece": 0.0396
+    },
+    {
+      "name": "Unweighted HGB (Natural Prior)",
+      "train_macro_f1": 0.9408,
+      "test_accuracy": 0.7526,
+      "test_macro_f1": 0.732,
+      "overfit_gap": 0.2089,
+      "per_class_f1": {
+        "No Fit": 0.8059,
+        "Potential Fit": 0.6379,
+        "Good Fit": 0.7521
+      },
+      "roc_auc_ovr": 0.896,
+      "log_loss": 0.5848,
+      "brier_score": 0.3408,
+      "good_fit_ece": 0.0454
+    },
+    {
+      "name": "Balanced HGB + Val Sigmoid (Retained)",
+      "train_macro_f1": 0.9364,
+      "test_accuracy": 0.7711,
+      "test_macro_f1": 0.75,
+      "overfit_gap": 0.1864,
+      "per_class_f1": {
+        "No Fit": 0.8183,
+        "Potential Fit": 0.6548,
+        "Good Fit": 0.7768
+      },
+      "roc_auc_ovr": 0.8969,
+      "log_loss": 0.5995,
+      "brier_score": 0.3441,
+      "good_fit_ece": 0.055
+    },
+    {
+      "name": "Balanced HGB + Val Isotonic",
+      "train_macro_f1": 0.9269,
+      "test_accuracy": 0.7711,
+      "test_macro_f1": 0.7484,
+      "overfit_gap": 0.1785,
+      "per_class_f1": {
+        "No Fit": 0.8157,
+        "Potential Fit": 0.6354,
+        "Good Fit": 0.7939
+      },
+      "roc_auc_ovr": 0.8952,
+      "log_loss": 0.65,
+      "brier_score": 0.3438,
+      "good_fit_ece": 0.0676
+    },
+    {
+      "name": "Balanced HGB + TempScale Unweighted (T=0.896)",
+      "train_macro_f1": 0.9223,
+      "test_accuracy": 0.7562,
+      "test_macro_f1": 0.7468,
+      "overfit_gap": 0.1755,
+      "per_class_f1": {
+        "No Fit": 0.792,
+        "Potential Fit": 0.6756,
+        "Good Fit": 0.7727
+      },
+      "roc_auc_ovr": 0.9032,
+      "log_loss": 0.5819,
+      "brier_score": 0.3432,
+      "good_fit_ece": 0.0294
+    },
+    {
+      "name": "Balanced HGB + TempScale Balanced (T=0.865)",
+      "train_macro_f1": 0.9223,
+      "test_accuracy": 0.7562,
+      "test_macro_f1": 0.7468,
+      "overfit_gap": 0.1755,
+      "per_class_f1": {
+        "No Fit": 0.792,
+        "Potential Fit": 0.6756,
+        "Good Fit": 0.7727
+      },
+      "roc_auc_ovr": 0.9032,
+      "log_loss": 0.5803,
+      "brier_score": 0.3428,
+      "good_fit_ece": 0.0299
+    }
+  ],
+  "pca_ablation": [
+    {
+      "name": "EngOnly (18) [Raw]",
+      "train_macro_f1": 0.7377,
+      "test_accuracy": 0.6259,
+      "test_macro_f1": 0.6064,
+      "overfit_gap": 0.1313,
+      "per_class_f1": {
+        "No Fit": 0.7196,
+        "Potential Fit": 0.4801,
+        "Good Fit": 0.6196
+      },
+      "roc_auc_ovr": 0.8226,
+      "log_loss": 0.7865,
+      "brier_score": 0.4688,
+      "good_fit_ece": 0.0495
+    },
+    {
+      "name": "EngOnly (18) [ValSig]",
+      "train_macro_f1": 0.7248,
+      "test_accuracy": 0.6681,
+      "test_macro_f1": 0.6129,
+      "overfit_gap": 0.1119,
+      "per_class_f1": {
+        "No Fit": 0.781,
+        "Potential Fit": 0.4357,
+        "Good Fit": 0.6219
+      },
+      "roc_auc_ovr": 0.8209,
+      "log_loss": 0.759,
+      "brier_score": 0.4462,
+      "good_fit_ece": 0.0436
+    },
+    {
+      "name": "Eng+InterPCA (50) [Raw]",
+      "train_macro_f1": 0.8882,
+      "test_accuracy": 0.6822,
+      "test_macro_f1": 0.6678,
+      "overfit_gap": 0.2204,
+      "per_class_f1": {
+        "No Fit": 0.7507,
+        "Potential Fit": 0.5737,
+        "Good Fit": 0.679
+      },
+      "roc_auc_ovr": 0.8645,
+      "log_loss": 0.7179,
+      "brier_score": 0.4181,
+      "good_fit_ece": 0.0732
+    },
+    {
+      "name": "Eng+InterPCA (50) [ValSig]",
+      "train_macro_f1": 0.8842,
+      "test_accuracy": 0.713,
+      "test_macro_f1": 0.6773,
+      "overfit_gap": 0.2068,
+      "per_class_f1": {
+        "No Fit": 0.797,
+        "Potential Fit": 0.5426,
+        "Good Fit": 0.6924
+      },
+      "roc_auc_ovr": 0.861,
+      "log_loss": 0.7023,
+      "brier_score": 0.4032,
+      "good_fit_ece": 0.0702
+    },
+    {
+      "name": "Eng+CompactPCA (66) [Raw]",
+      "train_macro_f1": 0.8971,
+      "test_accuracy": 0.7315,
+      "test_macro_f1": 0.7248,
+      "overfit_gap": 0.1723,
+      "per_class_f1": {
+        "No Fit": 0.7591,
+        "Potential Fit": 0.6471,
+        "Good Fit": 0.7683
+      },
+      "roc_auc_ovr": 0.9009,
+      "log_loss": 0.6126,
+      "brier_score": 0.3605,
+      "good_fit_ece": 0.0508
+    },
+    {
+      "name": "Eng+CompactPCA (66) [ValSig]",
+      "train_macro_f1": 0.9061,
+      "test_accuracy": 0.7694,
+      "test_macro_f1": 0.7496,
+      "overfit_gap": 0.1565,
+      "per_class_f1": {
+        "No Fit": 0.8153,
+        "Potential Fit": 0.646,
+        "Good Fit": 0.7875
+      },
+      "roc_auc_ovr": 0.8944,
+      "log_loss": 0.6063,
+      "brier_score": 0.3475,
+      "good_fit_ece": 0.0582
+    },
+    {
+      "name": "Eng+FullPCA (98) [Raw]",
+      "train_macro_f1": 0.9223,
+      "test_accuracy": 0.7562,
+      "test_macro_f1": 0.7468,
+      "overfit_gap": 0.1755,
+      "per_class_f1": {
+        "No Fit": 0.792,
+        "Potential Fit": 0.6756,
+        "Good Fit": 0.7727
+      },
+      "roc_auc_ovr": 0.9031,
+      "log_loss": 0.5899,
+      "brier_score": 0.3461,
+      "good_fit_ece": 0.0396
+    },
+    {
+      "name": "Eng+FullPCA (98) [ValSig]",
+      "train_macro_f1": 0.9364,
+      "test_accuracy": 0.7711,
+      "test_macro_f1": 0.75,
+      "overfit_gap": 0.1864,
+      "per_class_f1": {
+        "No Fit": 0.8183,
+        "Potential Fit": 0.6548,
+        "Good Fit": 0.7768
+      },
+      "roc_auc_ovr": 0.8969,
+      "log_loss": 0.5995,
+      "brier_score": 0.3441,
+      "good_fit_ece": 0.055
+    }
+  ]
+}

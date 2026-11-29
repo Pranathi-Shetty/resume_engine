@@ -112,6 +112,17 @@ def render_assessment(candidate_name: str, result: Dict[str, Any]) -> None:
     col3.metric("Model Confidence", f"{conf.get('model_confidence', 0):.0%}", help=conf.get("calibration_note", ""))
     col4.metric("Manual Review", "Required" if result["manual_review_required"] else "Not Flagged")
 
+    class_probs = conf.get("class_probabilities", {})
+    if class_probs:
+        st.caption(
+            f"Calibrated class probabilities — "
+            f"No Fit: {class_probs.get('No Fit', 0.0):.1%} · "
+            f"Potential Fit: {class_probs.get('Potential Fit', 0.0):.1%} · "
+            f"Good Fit: {class_probs.get('Good Fit', 0.0):.1%} "
+            f"| Decision margin: {conf.get('decision_margin', 0.0):.2f} "
+            f"| Evidence coverage: {conf.get('evidence_coverage', 0.0):.0%}"
+        )
+
     if result["manual_review_required"]:
         reasons = "; ".join(conf.get("abstention_reasons", [])) or "Uncertain or conflicting evidence."
         st.warning(reasons, title="Human review recommended", icon=":material/warning:")
@@ -150,8 +161,21 @@ def render_assessment(candidate_name: str, result: Dict[str, Any]) -> None:
         st.subheader("Requirement verification & verbatim evidence")
         req_rows = result.get("requirement_assessment", [])
         if req_rows:
-            req_df = pd.DataFrame(req_rows)[
-                ["requirement", "category", "priority", "status", "extracted_evidence", "section", "confidence"]
+            req_df = pd.DataFrame(req_rows)
+            if "related_skill_found" not in req_df.columns:
+                req_df["related_skill_found"] = None
+            req_df["related_skill_found"] = req_df["related_skill_found"].fillna("—")
+            req_df = req_df[
+                [
+                    "requirement",
+                    "category",
+                    "priority",
+                    "status",
+                    "related_skill_found",
+                    "extracted_evidence",
+                    "section",
+                    "confidence",
+                ]
             ]
             st.dataframe(req_df, width="stretch", hide_index=True)
         else:
