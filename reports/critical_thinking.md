@@ -1,0 +1,86 @@
+# MATCHMIND AI — Critical Thinking & Technical Defense
+
+> Evidence-grounded responses to the six core ML engineering questions, citing actual experimental findings from the MATCHMIND AI repository.
+
+---
+
+## 1. How would you verify whether a model reporting 98% accuracy is reliable?
+
+A 98% accuracy headline on resume–job matching is an immediate red flag for **data leakage, class imbalance, or shortcut learning**, not proof of real-world generalization. To verify reliability, I would run five systematic checks (all implemented in MATCHMIND AI):
+
+1. **Check for Entity / Group Leakage Across Splits:**  
+   In our audit of `cnamuangtoun/resume-job-description-fit` (`8,000` rows), we discovered only **643 unique resumes** and **351 unique job descriptions**, and **476 of those 643 resumes appeared in BOTH HuggingFace's default `train` and `test` splits**. Furthermore, EDA showed **20.0% (92/459)** of training resumes are labeled `No Fit` in 100% of their pairings. A model evaluated on the default split could memorize candidate IDs and report artificially inflated accuracy. Replacing it with `StratifiedGroupKFold` grouped by `resume_hash` (0 overlap) dropped performance to an honest **74.03% accuracy / 0.7302 Macro F1**.
+2. **Inspect Class-Specific & Calibration Metrics:**  
+   With a `50% / 25% / 25%` class split (`No Fit` / `Potential Fit` / `Good Fit`), raw accuracy hides minority-class failures. We evaluate **Macro F1**, **per-class Precision/Recall**, **One-vs-Rest ROC-AUC (`0.8978`)**, **PR-AUC (`0.8137`)**, and **Multiclass Brier Score (`0.3537`)** + reliability diagrams (`07_confusion_and_calibration.png`).
+3. **Check Train-vs-Test Generalization Gap:**  
+   Our best `HistGradientBoosting` model scored **0.9525 Macro F1 on train vs 0.7302 on test** (`gap = 0.2223`), proving tree depth still memorizes some training profiles. A 98% test score without checking group leakage would demand immediate audit.
+4. **Adversarial & Invariance Testing:**  
+   Verify via `tests/test_robustness.py` and `scripts/run_perturbation_study.py` that keyword stuffing, skill negation (`"No experience with Python"`), and irrelevant hobbies do not fool the model.
+5. **External Out-of-Distribution Validation:**  
+   Evaluate on an independent source never seen in training — e.g., our Role Radar `gold_labels.json` benchmark (`106` human-reviewed pairs across 15 Indian-market role families: Spearman $\rho = 0.4946, p = 7.08 \times 10^{-8}$).
+
+---
+
+## 2. How would you identify the root cause of incorrect predictions?
+
+I follow a structured, top-down diagnostic workflow:
+
+1. **Slice Error Rates by Cohort & Error Type:**  
+   Separate **False Positives** (over-estimating fit — risky in screening if mandatory criteria are violated) from **False Negatives** (under-estimating qualified candidates), and slice errors by domain (tech vs non-tech), resume length, and missingness (`exp_known_flag`).
+2. **Conduct Individual High-Confidence Error Audits (`reports/error_analysis.md`):**  
+   Inspect the highest-confidence misclassifications (`n = 6` documented cases in `reports/error_analysis.md`). For example:
+   - *Case 2 (`No Fit → Predicted Potential Fit`, conf `0.917`):* A non-tech JD had 0 extracted tech skills, which caused our fallback to set `mandatory_skill_coverage = 1.00`, misleading the classifier alongside `semantic_cosine = 0.508`.
+   - *Case 6 (`Good Fit → Predicted Potential Fit`, conf `0.687`):* An Electrical Engineering role had `overall_skill_coverage = 0.00` because our custom tech alias dictionary prioritized software/ML skills over power-systems terminology.
+3. **Run Feature Ablations & Global/Local SHAP (`08_shap_feature_importance.png`):**  
+   Comparing `HistGB_EngineeredOnly` (`0.5769` Macro F1) against full hybrid `HistGradientBoosting` (`0.7302` Macro F1) isolated how much signal comes from explicit domain features vs dense MiniLM interactions (`+0.1533` Macro F1).
+4. **Audit Label Noise vs Model Failure:**  
+   In Case 1 & Case 4 of `error_analysis.md`, the *same* QA automation resume paired with the *same* JD text (`Alphabet's moonshot factory`) carried different proxy labels (`Potential Fit` vs `No Fit`), confirming an irreducible proxy-label noise ceiling in Dataset 1.
+
+---
+
+## 3. How would you improve performance without collecting additional data?
+
+1. **Fix Feature Edge Cases Discovered in Error Analysis:**  
+   When a JD has `0` extracted tech skills (`jd_total_skills == 0`), emit `NaN` (handled natively by `HistGradientBoostingClassifier`) instead of `1.0` for `mandatory_skill_coverage`, eliminating false-positive coverage spikes on non-tech roles.
+2. **Reduce the `0.2223` Train–Test Overfitting Gap:**  
+   Tune stronger regularization in `HistGradientBoosting` (`max_depth=3–4`, higher `min_samples_leaf=40–60`, `l2_regularization=5.0`, feature subsampling) and reduce PCA semantic dimensions (`24 → 12`) so the tree cannot memorize the `459` unique training resumes.
+3. **Post-Hoc Probability Calibration & Length Normalization:**  
+   Apply temperature scaling or isotonic regression on `val.csv` probabilities, and normalize document embeddings by section (averaging sentence embeddings of `experience` + `skills` rather than whole-resume truncation) to reduce the score drop we observed on concise 20–40 word resumes (`mean_pred_score = 39.66` on Role Radar vs `76.10` gold).
+4. **Expand Skill Extraction Coverage from Already-Downloaded ESCO Tables:**  
+   Currently `skill_extractor.py` compiles a fast regex over our ~100-entry `CUSTOM_SKILL_ALIASES` while `SkillTaxonomy` loads all `13,886` ESCO skills for normalization. Using Aho-Corasick / spaCy `PhraseMatcher` over ESCO's `1,284` digital skills (`digitalSkillsCollection_en.csv`) and domain-specific ESCO subsets will raise recall on Electrical/Mechanical/Finance/Healthcare roles with zero new data collection.
+
+---
+
+## 4. How would your solution handle unseen skills, job roles, and candidate profiles?
+
+1. **Taxonomy Normalization + Graceful OOV Handling (`src/nlp/skill_taxonomy.py`):**  
+   Backed by **ESCO v1.2.0 (`13,886` canonical skills, `99,271` aliases)** plus custom tech aliases (`sklearn → scikit-learn`, `k8s → Kubernetes`). Unseen skills (`QuantumFooBar99`) do not crash or get dropped silently; `normalize()` preserves them cleanly with `is_known_in_taxonomy=False`.
+2. **Transferable Skill Graph (Related ≠ Identical):**  
+   Related clusters (`PyTorch ↔ TensorFlow`, `AWS ↔ Azure ↔ GCP`, `FreeRTOS ↔ Zephyr RTOS`) allow `PARTIALLY_SATISFIED` credit and counterfactual bridging recommendations without falsely certifying exact equivalence.
+3. **Dense Semantic Embeddings (`all-MiniLM-L6-v2`):**  
+   Because `all-MiniLM-L6-v2` operates on subword semantic space rather than a closed training vocabulary, the system maintains meaningful rank ordering on completely unseen role families — verified externally on Role Radar's 15 role families ($\rho = 0.4946, p = 7.08 \times 10^{-8}$) and across all 8 engineering domains in `scripts/run_perturbation_study.py`.
+4. **Epistemic Humility (`UNKNOWN` + Abstention):**  
+   Unmentioned requirements are marked `UNKNOWN` (never `NOT_SATISFIED`), and low-margin / low-evidence / out-of-distribution profiles automatically set `manual_review_required = True`.
+
+---
+
+## 5. How would you monitor model performance and detect degradation after deployment?
+
+1. **Data & Feature Drift Monitoring (No Labels Needed):**  
+   Track rolling distributions (Population Stability Index / KS test) against `train.csv` baselines for: resume word count, `exp_known_flag` rate (`97–98%` baseline), ESCO skill-extraction hit rate (`jd_total_skills == 0` spike indicates a new domain), and MiniLM embedding cosine distance to training centroids.
+2. **Prediction, Uncertainty & Gate Telemetry:**  
+   Monitor `manual_review_required` rate, Shannon entropy (`normalized_entropy`), `keyword_stuffing_flag` rate, and **ML-vs-Mandatory-Gate disagreement rate**. A sudden jump in abstentions or gate overrides signals domain shift or adversarial resume trends.
+3. **Human-in-the-Loop Feedback & Delayed Ground Truth:**  
+   Log recruiter overrides on `manual_review_required` predictions and shortlist outcomes to compute periodic precision/recall and calibration drift (Brier score / ECE).
+4. **Scheduled Regression & Adversarial Canary Checks:**  
+   Re-run `pytest tests/test_robustness.py` and `Role Radar` gold evaluation after every taxonomy update or model retrain to guarantee zero regression on invariance, negation, and cross-domain ranking.
+
+---
+
+## 6. What are the three most significant limitations of your implementation, and how would you address them?
+
+| # | Limitation | Observed Evidence | Concrete Engineering Fix |
+|---|---|---|---|
+| 1 | **Proxy Training Labels (Not Real Hiring Outcomes)** | Dataset 1 labels come from external annotation/heuristics (`8,000` rows from only `643` resumes) with occasional label inconsistency (`error_analysis.md` Cases 1 & 4). | Fine-tune / calibrate on real recruiter shortlist/interview outcomes with human-reviewed gold labels and keep MATCHMIND AI strictly as decision-support. |
+| 2 | **Length/Domain Calibration Shift & Moderate Overfitting** | `HistGradientBoosting` has a `0.2223` train–test F1 gap (`0.9525` vs `0.7302`), and concise 20–30 word profiles score lower on raw probability (`mean_pred = 39.66` vs `76.10` on Role Radar) despite strong rank correlation (`ρ = 0.4946`). | Pool section-level MiniLM embeddings rather than raw full-text PCA, strengthen tree regularization, and fit split-specific isotonic calibration. |
+| 3 | **Fast-Path Skill Extraction Coverage Outside Core Tech** | In `error_analysis.md` Case 6 (Electrical Engineering) and Case 3 (Accountant), `overall_skill_coverage` dropped to `0.00` because regex extraction uses our ~100-term tech alias table while ESCO's `13,886` non-tech skills are used mainly for normalization. | Index ESCO's full `skills_en.csv` and `occupationSkillRelations_en.csv` via spaCy `PhraseMatcher` / Aho-Corasick for fast multi-domain extraction across non-tech professions. |
