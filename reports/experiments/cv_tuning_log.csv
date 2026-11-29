@@ -1,0 +1,13 @@
+model,params,cv_macro_f1
+LogisticRegression,C=0.05,0.4967
+LogisticRegression,C=0.25,0.4966
+LogisticRegression,C=1.0,0.4981
+LogisticRegression,C=4.0,0.4973
+LinearSVM_Calibrated,C=0.05,0.3844
+LinearSVM_Calibrated,C=0.25,0.3826
+LinearSVM_Calibrated,C=1.0,0.3822
+LinearSVM_Calibrated,C=2.5,0.3827
+HistGradientBoosting,"depth=4,lr=0.05,iter=150",0.6675
+HistGradientBoosting,"depth=4,lr=0.1,iter=150",0.6679
+HistGradientBoosting,"depth=6,lr=0.05,iter=150",0.6786
+HistGradientBoosting,"depth=6,lr=0.08,iter=200",0.6736

@@ -1,0 +1,15 @@
+{
+  "best_model": "HistGradientBoosting",
+  "train_macro_f1": 0.9525,
+  "test_macro_f1": 0.7302,
+  "overfit_gap": 0.2223,
+  "role_radar_external": {
+    "evaluated_pairs": 106,
+    "spearman_vs_gold_composite": 0.4946,
+    "spearman_p_value": 7.079736395753892e-08,
+    "pearson_vs_gold_composite": 0.4977,
+    "skill_cov_vs_gold_skills_spearman": 0.5624,
+    "mean_pred_score": 39.66,
+    "mean_gold_composite": 76.1
+  }
+}

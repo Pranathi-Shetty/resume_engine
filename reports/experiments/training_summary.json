@@ -1,0 +1,9 @@
+{
+  "val_macro_f1": {
+    "LogisticRegression": 0.4939,
+    "LinearSVM_Calibrated": 0.4403,
+    "HistGradientBoosting": 0.7259,
+    "HistGB_EngineeredOnly": 0.609
+  },
+  "best_model_name": "HistGradientBoosting"
+}
