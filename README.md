@@ -69,7 +69,9 @@ Full report & charts: [`reports/findings.md`](reports/findings.md) | [`notebooks
 
 Run via `python -m src.models.train` and `python -m src.models.evaluate` ([`reports/experiments/model_comparison.csv`](reports/experiments/model_comparison.csv)).
 
-### Held-Out Leakage-Free Test Split ($n = 1,136$ pairs, $87$ unseen resumes)
+### Experimental Evaluation Split ($n = 1,136$ pairs, $87$ unseen resumes, $285$ seen JDs)
+
+> **Methodology Note:** `75.00%` Macro F1 on `data/processed/test.csv` is an **experimental benchmark**, not a completely unbiased final-test estimate: (1) `StratifiedGroupKFold` grouped strictly by `resume_hash`, leaving `100%` (`285/285`) of `test.csv` job descriptions overlapping with `train + val`; and (2) `test.csv` was inspected across development iterations, error analysis, and calibration/ablation checks. See [`reports/experiments/frozen_model_manifest.json`](reports/experiments/frozen_model_manifest.json) and [`reports/experiments/untouched_final_eval.json`](reports/experiments/untouched_final_eval.json).
 
 | Model | Accuracy | Macro Prec | Macro Rec | **Macro F1** | Weighted F1 | ROC-AUC | PR-AUC | Brier ↓ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -79,10 +81,21 @@ Run via `python -m src.models.train` and `python -m src.models.evaluate` ([`repo
 | LinearSVM_Calibrated *(Hybrid)* | 0.5396 | 0.5012 | 0.4263 | 0.4098 | 0.4770 | 0.7066 | 0.5363 | 0.5590 |
 | Baseline_TFIDF_Cosine | 0.4903 | 0.4125 | 0.3866 | 0.3649 | 0.4399 | 0.5831 | 0.4022 | 0.8149 |
 
+### Within-Development Group-Aware CV (`train + val`, $n = 6,857$ pairs)
+- **Grouped by `resume_hash` (5-fold, 556 unique resumes):** Macro F1 = `0.7025 ± 0.0224`, Accuracy = `0.7150`, ROC-AUC = `0.8776`
+- **Grouped by `jd_hash` (5-fold, 351 unique JDs):** Macro F1 = `0.5174 ± 0.0353`, Accuracy = `0.5892`, ROC-AUC = `0.7572` *(quantifies unseen-JD domain shift)*
+
 ### External Cross-Domain Validation (Role Radar `gold_labels.json`, 106 pairs)
 - **Spearman rank correlation vs. gold composite score:** $\rho = 0.5822$ ($p = 5.93 \times 10^{-11}$)
 - **Pearson correlation vs. gold composite score:** $r = 0.6073$
 - **Skill coverage vs. gold skills score:** $\rho = 0.5769$
+
+### Single-Shot Untouched Independent Evaluation (`Role Radar phase3_labels`, 13,151 pairs)
+Evaluated **exactly once** on the frozen model ([`frozen_model_manifest.json`](reports/experiments/frozen_model_manifest.json)) using `542` unique profiles and `1,970` unique JDs with **0% overlap** against Dataset 1 and `gold_labels.json` ([`untouched_final_eval.json`](reports/experiments/untouched_final_eval.json)):
+- **Spearman rank correlation vs. `phase3_composite`:** $\rho = 0.3668$ ($p < 10^{-300}$) | **Pearson:** $r = 0.3803$
+- **Skill coverage vs. `phase3_skills`:** $\rho = 0.4994$
+- **Top vs. bottom quartile predicted alignment:** `34.71` vs. `20.61` (`+14.10` separation)
+- *Disclosed limitations:* `phase3_labels` uses `gemini-2.5-flash-lite+static` synthetic annotations (`composite` in `56–98`), short structured profile summaries (`~25–40` words vs. ~600-word Dataset 1 prose), and lacks 3-class human hiring ground truth (`mean_pred = 26.42` vs. `mean_phase3_composite = 69.36` due to length/prior calibration shift).
 
 ### Error Analysis & Robustness
 - **6-Case Error Analysis:** [`reports/error_analysis.md`](reports/error_analysis.md)

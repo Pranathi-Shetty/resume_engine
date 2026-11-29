@@ -1,0 +1,46 @@
+{
+  "frozen_at": "2026-11-29",
+  "best_model_name": "HistGradientBoosting",
+  "calibration": "CalibratedClassifierCV(FrozenEstimator(HistGradientBoostingClassifier), method=\"sigmoid\") fitted on val.csv",
+  "hgb_params": {
+    "max_depth": 5,
+    "learning_rate": 0.05,
+    "max_iter": 180,
+    "min_samples_leaf": 40,
+    "l2_regularization": 5.0,
+    "max_features": 0.7,
+    "random_state": 42
+  },
+  "n_features": 98,
+  "artifacts_sha256": {
+    "best_model.joblib": "dd1a6ab3f7f73849c14b282a8295aaf3b6fe4265e8b83eaa23a7c7f9829c09e5",
+    "feature_pipeline.joblib": "0d87ccb399073ec9c4a183eff5da0ec7cf7b670c62eada3d46ddf81554b5f70e",
+    "semantic_projector.joblib": "df007e41cbf71d642c7db028cf57f435cc1fd607965e8a8d7a416e4e284368ee"
+  },
+  "development_group_cv": {
+    "grouped_by_resume_hash": {
+      "group_by": "resume_hash",
+      "n_splits": 5,
+      "n_dev_samples": 6857,
+      "n_unique_groups": 556,
+      "macro_f1_mean": 0.7025,
+      "macro_f1_std": 0.0224,
+      "accuracy_mean": 0.715,
+      "roc_auc_mean": 0.8776,
+      "log_loss_mean": 0.6435,
+      "brier_mean": 0.382
+    },
+    "grouped_by_jd_hash": {
+      "group_by": "jd_hash",
+      "n_splits": 5,
+      "n_dev_samples": 6857,
+      "n_unique_groups": 351,
+      "macro_f1_mean": 0.5174,
+      "macro_f1_std": 0.0353,
+      "accuracy_mean": 0.5892,
+      "roc_auc_mean": 0.7572,
+      "log_loss_mean": 0.8908,
+      "brier_mean": 0.5164
+    }
+  }
+}

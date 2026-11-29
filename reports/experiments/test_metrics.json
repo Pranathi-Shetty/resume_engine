@@ -1,5 +1,11 @@
 {
   "best_model": "HistGradientBoosting",
+  "status": "experimental_development_exposed",
+  "evaluation_caveats": [
+    "75.00% Macro F1 on data/processed/test.csv is an experimental result, NOT a completely unbiased final-test estimate.",
+    "100% of test.csv job descriptions (285/285 unique JDs, 1,136/1,136 rows) overlap with train+val because StratifiedGroupKFold grouped strictly by resume_hash.",
+    "test.csv was evaluated iteratively across development, error analysis, and calibration/ablation checks."
+  ],
   "train_macro_f1": 0.9364,
   "test_macro_f1": 0.75,
   "overfit_gap": 0.1864,

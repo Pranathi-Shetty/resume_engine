@@ -1,0 +1,30 @@
+{
+  "evaluation_type": "Single-shot untouched independent external evaluation",
+  "source": "Role Radar phase3_labels (profile_id & job_id disjoint from gold_labels and Dataset 1)",
+  "evaluated_once": true,
+  "n_pairs": 13151,
+  "n_unique_profiles": 542,
+  "n_unique_jobs": 1970,
+  "overlap_with_dataset1_resumes": 0,
+  "overlap_with_dataset1_jds": 0,
+  "overlap_with_gold_profiles": 0,
+  "overlap_with_gold_jobs": 0,
+  "spearman_vs_phase3_composite": 0.3668,
+  "spearman_p_value": 0.0,
+  "pearson_vs_phase3_composite": 0.3803,
+  "skill_cov_vs_phase3_skills_spearman": 0.4994,
+  "mean_pred_score": 26.42,
+  "mean_phase3_composite": 69.36,
+  "top_quartile_mean_pred": 34.71,
+  "bottom_quartile_mean_pred": 20.61,
+  "predicted_class_counts": {
+    "No Fit": 10446,
+    "Potential Fit": 1915,
+    "Good Fit": 790
+  },
+  "limitations": [
+    "Labels come from gemini-2.5-flash-lite+static teacher annotations (continuous composite 56-98), not human hiring decisions or 3-class ground truth.",
+    "Candidate texts are concise structured Role Radar profiles (~25-40 words), shorter than Dataset 1 multi-paragraph resumes.",
+    "Dataset lacks true low-fit/random negative pairings (min composite = 56), so class accuracy / Macro F1 cannot be directly computed without synthetic thresholding."
+  ]
+}
