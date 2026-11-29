@@ -2,21 +2,37 @@
 
 > *Beyond Keywords. Towards Intelligent Matching.*
 
-An evidence-driven, uncertainty-aware candidate intelligence system built in Python for evaluating candidate–job suitability across skills, experience timelines, qualifications, contextual relevance, and mandatory requirements — without relying on paid APIs or external LLM prediction calls.
+An evidence-driven, uncertainty-aware machine learning system built in Python for evaluating candidate–job suitability across skills, employment timelines, academic qualifications, contextual relevance, and mandatory requirements — without relying on paid APIs or external LLM prediction calls.
+
+---
+
+## Quick Deliverable Navigator (Submission Checklist)
+
+| Requirement | Location in Repository |
+|---|---|
+| **Source Code & Prediction API** | [`src/`](src/) (`predict()` in [`src/models/predict.py`](src/models/predict.py)) |
+| **Streamlit Decision-Support UI** | [`app/streamlit_app.py`](app/streamlit_app.py) |
+| **Container & HF Spaces Deploy** | [`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore), [`.streamlit/config.toml`](.streamlit/config.toml), [`scripts/deploy_hf_space.py`](scripts/deploy_hf_space.py) |
+| **Dataset Prep & 3-Source Audit** | [`reports/dataset_audit.md`](reports/dataset_audit.md), [`reports/all_sources_audit.json`](reports/all_sources_audit.json), [`data/processed/split_metadata.json`](data/processed/split_metadata.json) |
+| **Statistical Findings & EDA Plots** | [`reports/findings.md`](reports/findings.md), [`reports/eda_summary.json`](reports/eda_summary.json), [`reports/figures/`](reports/figures/) |
+| **Models, CV Logs & Generalization Audit** | [`reports/experiments/model_comparison.csv`](reports/experiments/model_comparison.csv), [`cv_tuning_log.csv`](reports/experiments/cv_tuning_log.csv), [`frozen_model_manifest.json`](reports/experiments/frozen_model_manifest.json), [`unseen_jd_generalization.md`](reports/experiments/unseen_jd_generalization.md), [`untouched_final_eval.json`](reports/experiments/untouched_final_eval.json) |
+| **Error Analysis & Robustness Suite** | [`reports/error_analysis.md`](reports/error_analysis.md), [`reports/robustness_report.md`](reports/robustness_report.md), [`data/challenge/challenge_set.json`](data/challenge/challenge_set.json) |
+| **Critical Thinking Responses (Q1–Q6)** | [`reports/critical_thinking.md`](reports/critical_thinking.md) |
+| **Pretrained Models & Reproducible Notebooks** | [`models/`](models/), [`notebooks/`](notebooks/), [`scripts/download_datasets.py`](scripts/download_datasets.py) |
 
 ---
 
 ## Table of Contents
 1. [Architecture & Core Differentiators](#1-architecture--core-differentiators)
 2. [Prediction API, Output Schema & Score Meaning](#2-prediction-api-output-schema--score-meaning)
-3. [Setup & UI Execution Instructions](#3-setup--ui-execution-instructions)
+3. [Setup, Dependencies & UI / Cloud Execution](#3-setup-dependencies--ui--cloud-execution)
 4. [Dataset Preparation Methodology & Audit](#4-dataset-preparation-methodology--audit)
 5. [Statistical EDA Findings & Visualizations](#5-statistical-eda-findings--visualizations)
 6. [Preprocessing, Feature Engineering & Selection](#6-preprocessing-feature-engineering--selection)
 7. [Model Implementation, Tuning & Comparison](#7-model-implementation-tuning--comparison)
 8. [Evaluation, Generalization Audit, Error Analysis & Robustness](#8-evaluation-generalization-audit-error-analysis--robustness)
 9. [Critical Thinking Defense](#9-critical-thinking-defense)
-10. [Reproducible Training Instructions & Automated Testing](#10-reproducible-training-instructions--automated-testing)
+10. [Reproducible Training, Tests & Repository Index](#10-reproducible-training-tests--repository-index)
 11. [Assumptions, Known Limitations & Future Improvements](#11-assumptions-known-limitations--future-improvements)
 12. [AI Usage Disclosure & License](#12-ai-usage-disclosure--license)
 
@@ -30,8 +46,8 @@ An evidence-driven, uncertainty-aware candidate intelligence system built in Pyt
           +-------------------+-------------------+
           |                   |                   |
    Resume–Job Fit        Role Radar         ESCO v1.2.0
-   (8,000 pairs)      (2,471 JDs / 108     (13,939 skills,
-                       gold + 13k phase3)   99k+ aliases)
+   (8,000 rows →       (2,471 JDs / 108     (13,939 raw skills
+    7,993 clean)       gold + 13k phase3)   → 13,981 canonical)
           |                   |                   |
           v                   v                   v
   StratifiedGroupKFold   External &          Skill Normalization,
@@ -41,26 +57,30 @@ An evidence-driven, uncertainty-aware candidate intelligence system built in Pyt
                               |
                               v
                         Resume Engine
-   [PyMuPDF/DOCX Parsing → ESCO + Negation NLP → 18 Structured
-    + 80 PCA MiniLM Features → Calibrated HistGradientBoosting
+   [PyMuPDF / Native DOCX Parsing → ESCO + Negation NLP
+    → 18 Structured + 80 PCA MiniLM Features
+    → Calibrated HistGradientBoosting (Frozen E1_full_98)
     → 5-State Deterministic Gate → Uncertainty → Explanations]
 ```
 
-### Five Core Design Principles
-1. **Evidence-Grounded Intelligence** ([`src/intelligence/evidence_engine.py`](src/intelligence/evidence_engine.py)) — Every matched, partial, or unmet requirement links to verbatim resume sentences and document sections; unextracted JD clauses are emitted explicitly as `UNKNOWN` rather than silently omitted.
-2. **Uncertainty & Abstention Safeguards** ([`src/intelligence/uncertainty_engine.py`](src/intelligence/uncertainty_engine.py)) — 5-state verification (`SATISFIED`, `PARTIALLY_SATISFIED`, `NOT_SATISFIED`, `UNKNOWN`, `CONFLICTING_EVIDENCE`) distinguishes unmentioned skills from confirmed negations, flags `manual_review_required=True` on low margins (`margin < 0.15` or `top_prob < 0.50`), keyword stuffing, sparse inputs, or timeline contradictions, and surfaces per-class probabilities.
-3. **Deterministic Mandatory Gate** ([`src/intelligence/requirement_verifier.py`](src/intelligence/requirement_verifier.py)) — High embedding/cosine similarity can never override explicitly negated, missing, or contradicted mandatory requirements (including mandatory certifications and `OR`-alternative groups like `FastAPI or Docker`).
-4. **Cross-Domain Generalization** ([`src/nlp/skill_taxonomy.py`](src/nlp/skill_taxonomy.py)) — Combines ESCO v1.2.0 (`13,981` canonical skills, `99,355` aliases, `2,859` knowledge extraction terms), curated aliases across software/ML/cloud, Finance/FP&A, Marketing/Sales, HR, Supply Chain, and Electrical/Clinical roles, transferable skill clusters (`PyTorch ↔ TensorFlow`), and `all-MiniLM-L6-v2` embeddings.
-5. **Counterfactual Improvement Engine** ([`src/intelligence/recommendation_engine.py`](src/intelligence/recommendation_engine.py)) — Recommends genuine, gap-grounded project/experience evidence improvements (never keyword stuffing or skill fabrication).
+### Core Engineering Principles & Implemented Safeguards
+1. **Evidence-Grounded Verification ([`src/intelligence/evidence_engine.py`](src/intelligence/evidence_engine.py)):** Links matched, partial, or unmet requirements to verbatim resume sentences and parsed document sections. Unextracted prose requirements in mandatory/preferred JD clauses are explicitly surfaced as `category="requirement"`, `status="UNKNOWN"` instead of being silently dropped.
+2. **Uncertainty & Abstention Safeguards ([`src/intelligence/uncertainty_engine.py`](src/intelligence/uncertainty_engine.py)):** Implements 5-state verification (`SATISFIED`, `PARTIALLY_SATISFIED`, `NOT_SATISFIED`, `UNKNOWN`, `CONFLICTING_EVIDENCE`), separating unmentioned criteria (`UNKNOWN`) from confirmed shortfalls or negations (`NOT_SATISFIED`). Flags `manual_review_required=True` on low probability margins (`decision_margin < 0.15` or `model_confidence < 0.50`), keyword stuffing, sparse evidence, or contradictory experience timelines, and exposes calibrated `class_probabilities`.
+3. **Deterministic Mandatory & Clause-Level Gate ([`src/intelligence/requirement_verifier.py`](src/intelligence/requirement_verifier.py)):** High ML or semantic similarity scores can never override missing or negated mandatory requirements. Handles inline `Mandatory:`/`Preferred:` splits, mandatory `OR`-alternative groups (e.g., `FastAPI or Docker`, `FreeRTOS or Zephyr`), and mandatory-vs-preferred certification priorities.
+4. **Multi-Domain Taxonomy & Zero-CSV Fresh-Clone Loading ([`src/nlp/skill_taxonomy.py`](src/nlp/skill_taxonomy.py), [`src/nlp/semantic_matcher.py`](src/nlp/semantic_matcher.py)):** Combines ESCO v1.2.0 (`13,981` canonical skills, `99,355` aliases, `2,859` ESCO extraction terms across technical and non-technical `knowledge` concepts) with domain aliases (Software/ML/Cloud, Finance/FP&A/GAAP, Marketing/Sales, HR, Supply Chain/Operations, Embedded/Clinical), transferable skill clusters (`PyTorch ↔ TensorFlow`), and ONNX `all-MiniLM-L6-v2` embeddings with automatic Hugging Face Hub fallback download on fresh clones.
+5. **Counterfactual Improvement Engine ([`src/intelligence/recommendation_engine.py`](src/intelligence/recommendation_engine.py)):** Produces grounded, non-manipulative improvement recommendations targeted to unmet or partial requirements — never encouraging keyword stuffing or skill fabrication.
 
 ---
 
 ## 2. Prediction API, Output Schema & Score Meaning
 
-A standalone, Streamlit-independent callable function `predict(resume, job_description)` is exposed in [`src/models/predict.py`](src/models/predict.py) (and re-exported from [`src`](src/__init__.py) and [`src/models`](src/models/__init__.py)). It accepts plain text, file paths (`.pdf`, `.docx`, `.txt`), or raw PDF/DOCX bytes and returns a strictly JSON-serializable `dict`.
+A standalone, Streamlit-independent function `predict(resume, job_description, filename=None)` is implemented in [`src/models/predict.py`](src/models/predict.py) and re-exported at package level from [`src/__init__.py`](src/__init__.py) and [`src/models/__init__.py`](src/models/__init__.py).
+
+- **Accepted Inputs:** Plain-text strings, file paths (`.pdf`, `.docx`, `.txt`), or raw file `bytes` (with optional `filename` hint). Legacy binary `.doc` and corrupted/empty files fail gracefully or return a safe `"Unknown"` abstention payload without crashing.
+- **Usage Example:**
 
 ```python
-from src.models.predict import predict
+from src.models.predict import predict  # or: from src import predict
 
 result = predict(
     resume=(
@@ -70,53 +90,71 @@ result = predict(
     ),
     job_description=(
         "Machine Learning Engineer\n"
-        "Mandatory: 3+ years experience, Python, scikit-learn, FastAPI or Docker, Bachelor's degree required.\n"
+        "Mandatory: Must have 3+ years experience, Python, scikit-learn, FastAPI or Docker, Bachelor's degree required.\n"
         "Preferred: AWS is an advantage."
     ),
 )
 ```
 
-### Output Contract & Methodology
-- **`matching_score` (`0.0–100.0`):** Computed as `100 × (0.5 · P(Potential Fit) + 1.0 · P(Good Fit))` (and capped by mandatory gating if required). **Score meaning:** an expected alignment score over proxy suitability labels — **never** a real-world probability of being hired.
-- **`suitability`:** One of **`Suitable`**, **`Partially Suitable`**, **`Unsuitable`**, or **`Unknown`** (malformed/empty inputs), derived from calibrated class predictions and deterministic mandatory-requirement gating.
-- **Missing Info vs. Confirmed Mismatch:** Unmentioned skills/experience/clauses are labeled `UNKNOWN`, explicitly negated requirements or clear shortfalls are `NOT_SATISFIED`, conflicting date claims are `CONFLICTING_EVIDENCE`, and transferable/academic-only evidence is `PARTIALLY_SATISFIED`.
-- **Full Output Keys:** `matching_score`, `suitability`, `matched_skills`, `missing_mandatory_requirements`, `unverified_skills`, `requirement_assessment`, `experience_assessment`, `qualification_assessment`, `evidence`, `confidence_assessment` (includes `model_confidence`, `decision_margin`, `normalized_entropy`, `evidence_coverage`, `class_probabilities`, `abstention_reasons`, `calibration_note`), `explanation`, `improvement_recommendations`, `manual_review_required`.
+### Output Contract, Score Meaning & Uncertainty Semantics
+- **`matching_score` (`0.0–100.0`):** Computed from calibrated class probabilities as `100 × (0.5 · P(Potential Fit) + 1.0 · P(Good Fit))`, bounded downward when the deterministic mandatory gate triggers (`≤ 68.0` for single partial/unverified mandatory item, `≤ 64.0` for confirmed failure, `≤ 44.0` when ≥ 2 mandatory items fail, `≤ 55.0` if keyword stuffing is detected). **Score meaning:** an expected alignment score over proxy suitability classes — **never** a real-world probability of receiving a job offer.
+- **`suitability`:** Exactly one of **`Suitable`**, **`Partially Suitable`**, **`Unsuitable`**, or **`Unknown`** (malformed/non-alphabetic/empty input).
+- **Missing Info (`UNKNOWN`) vs. Confirmed Mismatch (`NOT_SATISFIED`):**
+  - `UNKNOWN`: Requirement, skill, or experience duration not mentioned in the resume (listed in `unverified_skills` or `requirement_assessment` with `status="UNKNOWN"`).
+  - `NOT_SATISFIED`: Explicit negation (`"no experience with Kubernetes"`), explicit tenure shortfall (`1.5 yrs` vs `3+ yrs` required), or incompatible education level.
+  - `PARTIALLY_SATISFIED`: Transferable/related skill present (surfaced via `related_skill_found`) or purely academic/coursework usage when multi-year production experience is required.
+  - `CONFLICTING_EVIDENCE`: Timeline contradiction (e.g., claiming `10+ years` alongside a `3-month` internship timeline).
+- **Returned JSON-Serializable Keys:** `matching_score`, `suitability`, `matched_skills`, `missing_mandatory_requirements`, `unverified_skills`, `requirement_assessment` (includes `requirement`, `category`, `priority`, `status`, `related_skill_found`, `extracted_evidence`, `section`, `confidence`), `experience_assessment`, `qualification_assessment`, `evidence`, `confidence_assessment` (`model_confidence`, `decision_margin`, `normalized_entropy`, `evidence_coverage`, `reliability`, `manual_review_required`, `abstention_reasons`, `class_probabilities`, `calibration_note`), `explanation`, `improvement_recommendations`, `manual_review_required`.
 
 ---
 
-## 3. Setup & UI Execution Instructions
+## 3. Setup, Dependencies & UI / Cloud Execution
 
-Pre-trained inference artifacts (`models/best_model.joblib`, `models/feature_pipeline.joblib`, `models/semantic_projector.joblib`, `models/esco_taxonomy_cache.joblib`) are included in the repository so `predict()` and the Streamlit UI work **immediately after cloning** without retraining or manually downloading data.
+Pre-trained inference artifacts (`models/best_model.joblib`, `models/feature_pipeline.joblib`, `models/semantic_projector.joblib`, and `models/esco_taxonomy_cache.joblib`) are tracked directly in Git, and `semantic_matcher.py` automatically downloads the quantized ONNX `all-MiniLM-L6-v2` files (`onnx/model.onnx` + `tokenizer.json`) on first run if `models/minilm_onnx/` is absent. **No manual dataset download, LLM API key, or retraining is required after cloning.**
 
-### Environment Setup (Python 3.10+ / tested on 3.12.9)
+### Dependencies ([`requirements.txt`](requirements.txt))
+
+| Category | Packages | Role |
+|---|---|---|
+| **Core Data & ML** | `scikit-learn>=1.9.1`, `joblib>=1.3.0`, `numpy>=1.26.0`, `pandas>=2.2.0`, `scipy>=1.12.0` | Training, TF-IDF/PCA transforms, HistGradientBoosting & calibration (`scikit-learn 1.9.1` matches the frozen `.joblib` artifacts) |
+| **NLP & Document Parsing** | `spacy>=3.7.0` (`en_core_web_sm`), `PyMuPDF>=1.24.0`, `rapidfuzz>=3.6.0`, `regex>=2024.1.1` | PDF parsing (plus built-in OpenXML `.docx` parser), fuzzy skill normalization, sentence/timeline parsing |
+| **Semantic Embeddings** | `onnxruntime>=1.18.0`, `tokenizers>=0.19.0`, `huggingface_hub>=0.23.0`, `sentence-transformers>=2.5.0`, `torch>=2.2.0` | Fast ONNX MiniLM inference path (~0.4s cold start) with PyTorch fallback |
+| **UI, Explainability & Eval** | `streamlit>=1.31.0`, `pydantic>=2.6.0`, `shap>=0.45.0`, `matplotlib>=3.8.0`, `seaborn>=0.13.0`, `datasets>=2.18.0`, `tqdm>=4.66.0`, `python-dateutil>=2.8.0`, `pytest>=8.0.0`, `pytest-cov>=4.1.0` | Web dashboard, SHAP feature attribution, EDA plots, public dataset loading, and automated tests |
+
+*Tested runtime environment: Python `3.12.9`, Streamlit `1.67.0`, scikit-learn `1.9.1`, joblib `1.6.0`, ONNX Runtime `1.32.0`, spaCy `3.8.18`. Paid external APIs: **None**.*
+
+### Local Environment Setup & Launch
 ```bash
 git clone https://github.com/Pranathi-Shetty/resume_engine.git
 cd resume_engine
 
 python -m venv .venv
-.venv\Scripts\activate            # Windows
+.venv\Scripts\activate            # Windows PowerShell / CMD
 # source .venv/bin/activate       # Linux / macOS
 
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-python -m spacy download en_core_web_sm
+python -m spacy download en_core_web_sm   # optional; falls back cleanly to spacy.blank("en") if omitted
 ```
 
-### Launch the Streamlit Decision-Support UI
+Launch the Streamlit decision-support dashboard:
 ```bash
 streamlit run app/streamlit_app.py
 ```
-The UI supports **Single-Candidate Assessment** (PDF, DOCX, TXT upload or pasted text + JD) and **Multi-Candidate Comparison** against a shared JD, displaying all suitability outputs, verbatim evidence with `related_skill_found`, class probabilities, uncertainty alerts, recommendations, and downloadable JSON/Markdown reports.
 
-### Docker & Hugging Face Spaces Deployment (Full ML Stack)
+The UI ([`app/streamlit_app.py`](app/streamlit_app.py)) supports **Single candidate** evaluation (paste text or upload `.pdf`, `.docx`, `.txt`) and **Compare candidates** (multi-file upload + side-by-side comparison table), displaying `matching_score`, `suitability`, calibrated `class_probabilities`, matched/unmet/unverified skills, verbatim evidence table with `related_skill_found`, experience/qualification verification, explanations, improvement suggestions, and downloadable Markdown/JSON reports (`resume_engine_report_<name>.md`/`.json`).
+
+### Docker & Hugging Face Spaces Deployment (`sdk: docker`)
 ```bash
-# Local Docker run (serves Streamlit on port 7860)
+# Run locally in Docker on port 7860 (uses CPU-only PyTorch + pre-cached MiniLM ONNX + en_core_web_sm)
 docker build -t resume-engine .
 docker run -p 7860:7860 resume-engine
 
-# Deploy to Hugging Face Spaces (Docker SDK; uses HF_TOKEN or `huggingface_hub.login()`)
-python scripts/deploy_hf_space.py
+# Verify staged bundle cleanly without uploading, or deploy to your Hugging Face Space
+python scripts/deploy_hf_space.py --dry-run
+python scripts/deploy_hf_space.py --repo-id <hf-username>/resume-engine
 ```
+[`scripts/deploy_hf_space.py`](scripts/deploy_hf_space.py) automatically stages only the 40 runtime files (`Dockerfile`, `.dockerignore`, `.streamlit/config.toml`, `requirements.txt`, `app/`, `src/`, runtime `models/*.joblib`, `LICENSE`) and prepends Hugging Face's `sdk: docker` YAML frontmatter solely to the Space's staged `README.md`.
 
 ---
 
@@ -124,50 +162,55 @@ python scripts/deploy_hf_space.py
 
 Full 3-source audit: [`reports/dataset_audit.md`](reports/dataset_audit.md) | [`reports/all_sources_audit.json`](reports/all_sources_audit.json) | [`data/processed/split_metadata.json`](data/processed/split_metadata.json)
 
-| Source | Provenance & License | Volume | Role in Resume Engine | Quality Issues Found & Addressed |
+| Source | Provenance & License | Volume | Role in Resume Engine | Data Quality Issues Found & Fixed |
 |---|---|---|---|---|
-| **Resume–Job Description Fit** | HuggingFace `cnamuangtoun/resume-job-description-fit` (research/educational) | 8,000 pairs (`643` unique resumes, `351` unique JDs) | Primary supervised dataset (`No Fit` 50%, `Potential Fit` 25%, `Good Fit` 25%) | **476 / 643 resumes leaked** across HuggingFace's default `train`/`test` split + 1 duplicate row. Deduplicated and replaced with `StratifiedGroupKFold` grouped by `resume_hash` (0% resume overlap across `train`/`val`/`test`). |
-| **Role Radar** | HuggingFace `oksomu/role-radar-dataset` (**Apache-2.0**) | 2,471 deduped JDs, 640 profiles, 22,465 `phase3_labels`, 108 `gold_labels` | External cross-domain validation | Dropped 29 duplicate jobs and 3 100%-null hint columns (`loader.py`). Kept `gold_labels` (`106` matched pairs) and disjoint `phase3_labels` (`13,151` pairs) completely outside training. |
-| **ESCO v1.2.0** | European Commission via `victoriano/future-of-work-data` (**Commission Decision 2011/833/EU**) | 13,939 skills (`1,284` digital), 3,039 occupations, 129k relations | Skill ontology & alias normalization | 0 duplicates across all 10 CSVs; filtered noisy `altLabels` during extraction and indexed `2,859` high-precision `knowledge` terms alongside curated domain aliases. |
-| **Challenge Set** | Author-constructed ([`data/challenge/challenge_set.json`](data/challenge/challenge_set.json)) | 12 adversarial cases | Targeted robustness verification | Covers keyword stuffing, negation, academic-only, unrelated context (`Python reptile exhibit`), aliases, related-vs-identical, timeline contradictions, unseen domains, sparse & malformed inputs. |
+| **Resume–Job Description Fit** | HuggingFace `cnamuangtoun/resume-job-description-fit` *(research/educational)* | 8,000 raw → **7,993 clean rows** (`643` resumes, `351` JDs) | Primary supervised training & evaluation (`No Fit` 50%, `Potential Fit` 25%, `Good Fit` 25%) | **476 / 643 resumes leaked** across HuggingFace's default `train`/`test` split + duplicate rows. Discarded default split, deduplicated, and built `StratifiedGroupKFold` grouped by `resume_hash` (`0` resume overlap across `train` `5,721` / `val` `1,136` / `test` `1,136`). |
+| **Role Radar** | HuggingFace `oksomu/role-radar-dataset` *(**Apache-2.0**)* | `2,471` deduped JDs, `640` profiles, `22,465` `phase3_labels`, `108` `gold_labels` | External cross-domain & single-shot untouched evaluation | Dropped `29` duplicate rows from `scraped_jobs.json` and `3` 100%-null hint columns ([`src/data/loader.py`](src/data/loader.py)). Evaluated `gold_labels` (`106` matched pairs) and disjoint `phase3_labels` (`13,151` pairs) strictly out-of-sample. |
+| **ESCO v1.2.0** | European Commission via `victoriano/future-of-work-data` *(**Commission Decision 2011/833/EU**)* | `13,939` raw skills (`1,284` digital), `3,039` occupations, `129k` relations | Multi-domain ontology & alias normalization (`13,981` canonical, `99,355` aliases) | `0` duplicates across all 10 CSVs; filtered noisy `altLabels` during extraction, indexed `2,859` ESCO `knowledge` terms, and cached taxonomy in `models/esco_taxonomy_cache.joblib` so inference works without raw CSVs. |
+| **Challenge Set** | Author-constructed ([`data/challenge/challenge_set.json`](data/challenge/challenge_set.json)) | `12` adversarial cases | Targeted robustness verification | Covers keyword stuffing, explicit negation, academic-only experience, unrelated context (`Python` reptile exhibit), aliases, related-vs-identical frameworks, timeline contradictions, embedded domain, sparse & malformed inputs. |
 
 ---
 
 ## 5. Statistical EDA Findings & Visualizations
 
-Computed strictly on the leakage-free training split (`train.csv`, $n = 5,721$, `459` unique resumes) via [`scripts/run_eda.py`](scripts/run_eda.py) ([`reports/findings.md`](reports/findings.md), [`reports/eda_summary.json`](reports/eda_summary.json)):
+Computed strictly on the leakage-free training split (`train.csv`, $n = 5,721$, `459` unique resumes, `350` unique JDs) via [`scripts/run_eda.py`](scripts/run_eda.py) ([`reports/findings.md`](reports/findings.md), [`reports/eda_summary.json`](reports/eda_summary.json)):
 
-1. **Lexical similarity correlates with fit but overlaps heavily across classes:** Mean TF-IDF cosine rises (`0.0640 → 0.0821 → 0.0901`, Kruskal-Wallis $H = 289.11, p = 1.66 \times 10^{-63}$), yet high spread (`std = 0.05–0.06`) prevents separating `Potential Fit` from `Good Fit` by keywords alone.
-2. **Resume word count carries zero predictive signal:** Median resume lengths are `608 / 614 / 619` words ($H = 0.21, p = 0.902$ NS), whereas JD lengths vary ($308 / 306 / 351$, $p = 4.89 \times 10^{-11}$).
-3. **60.8% of resumes omit explicit `"X years"` statements:** Relying on regex `"N years"` alone fails majority coverage; date-range timeline parsing lifted coverage from `39.2%` to **`97.3%–98.6%`**, while raw regex degree presence alone showed no statistical correlation ($\chi^2 = 1.39, p = 0.499$).
-4. **Severe candidate repetition & `No Fit` skew:** Pairs per resume range from `1` to `82` (median `7`), and **`20.0%` (`92/459`) of training resumes are `No Fit` in 100% of pairings** — proving group-stratified splitting was mandatory.
-5. **Cloud/DevOps demand outstrips supply; modern DL frameworks are sparse:** AWS appears in `20.2%` of JDs vs `13.6%` of resumes and PyTorch in `0.0%` of training resumes, motivating ESCO normalization + dense `all-MiniLM-L6-v2` features.
+1. **Lexical similarity separates class means but overlaps too heavily for keyword thresholds alone:** Mean TF-IDF cosine rises (`0.0640 → 0.0821 → 0.0901`, Kruskal-Wallis $H = 289.112, p = 1.66 \times 10^{-63}$), yet high within-class variance (`std = 0.0485–0.0613`) leaves `Potential Fit` and `Good Fit` separated by only `0.008` on average. Token Jaccard shows the same pattern (`0.0667 → 0.0707 → 0.0788`, $H = 220.238, p = 1.50 \times 10^{-48}$).
+2. **Resume word count carries zero predictive signal, while JD length differs by class:** Median resume lengths are nearly identical across labels (`608 / 614 / 619` words, Kruskal-Wallis $H = 0.207, p = 0.9018$ NS), preventing simple verbosity gaming, whereas `Good Fit` JDs are longer (`351` vs `308 / 306` median words, $H = 47.481, p = 4.89 \times 10^{-11}$).
+3. **60.8% of resumes omit explicit `"X years"` phrases; regex degree presence alone is uninformative:** Over three-fifths (`60.8%`, `3,478 / 5,721`) of resumes and `32.1%` of JDs lack explicit `"N years"` text, and naive degree keyword presence shows no statistical signal ($\chi^2 = 1.388, p = 0.4995$). Interval-merged date-range parsing raised `exp_known_flag` coverage in processed features to **`98.1%`** on `hybrid_train.csv` (`100.0%` on `hybrid_val.csv` / `hybrid_test.csv`).
+4. **Severe candidate repetition and `No Fit` skew prove group-aware splitting was mandatory:** Pairs per resume range from `1` to `82` (median `7.0`, mean `12.46`), and **`20.0%` (`92 / 459`) of training resumes are labeled `No Fit` in 100% of their pairings**. Random or default splitting memorizes resume identities rather than job fit.
+5. **Cloud/DevOps skills face supply scarcity while modern DL frameworks are sparse in training resumes:** `AWS` (`20.2%` JDs vs `13.6%` resumes), `Docker` (`8.8%` vs `5.1%`), and `Kubernetes` (`5.9%` vs `2.6%`) are demand-constrained, while `PyTorch` appeared in `0.0%` of training resumes — directly motivating ESCO normalization + `all-MiniLM-L6-v2` semantic similarity instead of closed-vocabulary bag-of-words alone.
 
-| Class Distribution & Repetition | Lexical Similarity Overlap | Skill Supply vs. Demand |
+| Class Distribution & Repetition | Text Lengths by Label | Lexical Similarity Overlap |
 |---|---|---|
-| ![Class and Repetition](reports/figures/01_class_and_repetition.png) | ![Lexical Overlap](reports/figures/03_lexical_similarity_overlap.png) | ![Skill Supply vs Demand](reports/figures/04_skill_supply_vs_demand.png) |
+| ![Class and Repetition](reports/figures/01_class_and_repetition.png) | ![Text Lengths by Label](reports/figures/02_text_lengths_by_label.png) | ![Lexical Overlap](reports/figures/03_lexical_similarity_overlap.png) |
+
+| Skill Supply vs. Demand | Correlations & Resume Skew |
+|---|---|
+| ![Skill Supply vs Demand](reports/figures/04_skill_supply_vs_demand.png) | ![Correlations and Resume Skew](reports/figures/05_correlations_and_resume_skew.png) |
 
 ---
 
 ## 6. Preprocessing, Feature Engineering & Selection
 
-- **Document Parsing ([`src/parsing/resume_parser.py`](src/parsing/resume_parser.py), [`src/parsing/job_parser.py`](src/parsing/job_parser.py)):** Multi-page `.pdf` (PyMuPDF), native OpenXML `.docx`, `.txt`, and plain text; section segmentation (`summary`, `experience`, `education`, `projects`, `skills`, `certifications`); interval-merged employment timelines (preventing double-counting concurrent roles); contradiction flagging (`claimed >= timeline + 3 yrs` when `timeline <= 2 yrs`); mandatory/preferred/inline clause separation and mandatory `OR`-group parsing.
+- **Document Parsing ([`src/parsing/resume_parser.py`](src/parsing/resume_parser.py), [`src/parsing/job_parser.py`](src/parsing/job_parser.py)):** Extracts text from multi-page `.pdf` (PyMuPDF), native OpenXML `.docx` (`PK\x03\x04` container), `.txt`, and plain text; segments resume sections (`summary`, `experience`, `education`, `projects`, `skills`, `certifications`); merges overlapping work intervals so concurrent jobs are not double-counted; flags timeline contradictions; and splits mandatory, preferred, inline, certification, and `OR`-group requirements.
 - **18 Structured Features ([`src/features/feature_engineering.py`](src/features/feature_engineering.py)):**
-  - Lexical/Semantic: `tfidf_cosine` (TF-IDF fitted **strictly on train**), `token_jaccard`, `semantic_cosine` (`all-MiniLM-L6-v2`), `experience_semantic_sim`.
-  - Requirement & Skill Signals: `jd_total_skills`, `mandatory_skill_coverage`, `preferred_skill_coverage`, `overall_skill_coverage`, `related_skill_coverage`, `negated_jd_skill_count`, `production_skill_ratio`.
-  - Experience, Qualification & Integrity: `resume_exp_years`, `exp_known_flag` (distinguishes missing experience from 0 years), `jd_min_exp_years`, `exp_gap_years`, `degree_compatible`, `keyword_stuffing_flag`, `timeline_contradiction_flag`.
-- **80 PCA Semantic Interaction Features ([`src/models/projector.py`](src/models/projector.py)):** `doc_pca` (`24` resume + `24` JD components), `diff_pca` (`16` components on $|r - j|$), and `prod_pca` (`16` components on $r \odot j$), fitted **strictly on `train.csv`**. Ablation in Section 8 justifies retaining all `98` features.
+  - *Lexical & Semantic:* `tfidf_cosine` (`TfidfVectorizer` fitted **strictly on train**), `token_jaccard`, `semantic_cosine` (`all-MiniLM-L6-v2`), `experience_semantic_sim`.
+  - *Skill & Requirement Coverage:* `jd_total_skills`, `mandatory_skill_coverage`, `preferred_skill_coverage`, `overall_skill_coverage`, `related_skill_coverage`, `negated_jd_skill_count`, `production_skill_ratio`. Crucially, sparse non-tech JDs with `0` extracted skills emit **`NaN` coverage** (handled natively by tree splits) rather than a misleading `1.0` fallback.
+  - *Tenure, Qualification & Integrity:* `resume_exp_years`, `exp_known_flag`, `jd_min_exp_years`, `exp_gap_years`, `degree_compatible`, `keyword_stuffing_flag`, `timeline_contradiction_flag`.
+- **80 Semantic Interaction PCA Features ([`src/models/projector.py`](src/models/projector.py)):** Computes `doc_pca` (`24` resume + `24` JD components), `diff_pca` (`16` components on $|r - j|$), and `prod_pca` (`16` components on $r \odot j$) on MiniLM embeddings, fitted **strictly on `train.csv`**. Ablations in Section 7 and Section 8 verify `+0.1436` Macro F1 gain over the 18 engineered features alone and justify retaining all `98` features.
 
 ---
 
 ## 7. Model Implementation, Tuning & Comparison
 
-Trained and compared via [`src/models/train.py`](src/models/train.py) and [`src/models/evaluate.py`](src/models/evaluate.py) (logged in [`reports/experiments/cv_tuning_log.csv`](reports/experiments/cv_tuning_log.csv), [`reports/experiments/training_summary.json`](reports/experiments/training_summary.json), [`reports/experiments/model_comparison.csv`](reports/experiments/model_comparison.csv), and [`reports/experiments/stage2_calibration_ablation.json`](reports/experiments/stage2_calibration_ablation.json)):
+Implemented in [`src/models/`](src/models/) (`baseline.py`, `projector.py`, `train.py`, `evaluate.py`) with logs in [`cv_tuning_log.csv`](reports/experiments/cv_tuning_log.csv), [`training_summary.json`](reports/experiments/training_summary.json), [`model_comparison.csv`](reports/experiments/model_comparison.csv), [`stage2_calibration_ablation.json`](reports/experiments/stage2_calibration_ablation.json), and [`frozen_model_manifest.json`](reports/experiments/frozen_model_manifest.json):
 
-1. **`Baseline_TFIDF_Cosine`** ([`src/models/baseline.py`](src/models/baseline.py)) — Thresholded TF-IDF cosine baseline tuned on `val.csv`.
-2. **`LogisticRegression`** — Standardized `98` hybrid features with L2 regularization (`C` tuned via 5-fold `StratifiedGroupKFold`, `class_weight="balanced"`).
-3. **`LinearSVM_Calibrated`** — `LinearSVC` (`C` tuned via 5-fold CV) + 3-fold Platt sigmoid probability calibration.
-4. **`HistGradientBoosting` *(Selected)*** — Tuned via 3-fold `StratifiedGroupKFold` (`max_depth=5, learning_rate=0.05, max_iter=180, min_samples_leaf=40, l2_regularization=5.0, max_features=0.7`) with `sample_weight="balanced"`, followed by validation-split sigmoid calibration (`FrozenEstimator`). Plus `HistGB_EngineeredOnly` (18 structured features ablation) demonstrating `+0.1436` Macro F1 gain from semantic PCA interactions.
+1. **`Baseline_TFIDF_Cosine`** — Thresholded TF-IDF cosine baseline tuned on `val.csv` (`val` Macro F1 not applicable; experimental test Macro F1 `0.3649`).
+2. **`LogisticRegression`** — Standardized `98`-feature multinomial L2 classifier tuned via 5-fold `StratifiedGroupKFold` (`class_weight="balanced"`, `val` Macro F1 `0.4845`).
+3. **`LinearSVM_Calibrated`** — Tuned `LinearSVC` (`C` via 5-fold group CV) wrapped in 3-fold Platt sigmoid calibration (`val` Macro F1 `0.4381`).
+4. **`HistGB_EngineeredOnly` *(18-feature ablation)*** — `HistGradientBoostingClassifier` trained only on the `18` structured features (`val` Macro F1 `0.6173`, test Macro F1 `0.6064`).
+5. **`HistGradientBoosting` *(Selected & Frozen `E1_full_98`)*** — Non-linear histogram GBDT (`max_depth=5`, `learning_rate=0.05`, `max_iter=180`, `min_samples_leaf=40`, `l2_regularization=5.0`, `max_features=0.7`, `random_state=42`, balanced sample weights; `val` Macro F1 `0.7185`) calibrated via `CalibratedClassifierCV(FrozenEstimator(...), method="sigmoid")` on `val.csv`. Stage 2 calibration comparison ([`stage2_calibration_ablation.json`](reports/experiments/stage2_calibration_ablation.json)) confirmed validation sigmoid calibration lifted Macro F1 (`0.7468 → 0.7500`) and accuracy (`0.7562 → 0.7711`) over raw balanced HGB, unweighted HGB (`0.7320`), isotonic calibration (`0.7484`), and temperature scaling (`0.7468`, though temperature scaling achieved lower ECE `0.0294` vs `0.0550`).
 
 | Model Comparison | Confusion Matrix & Calibration | Global SHAP Importance (18 Structured Features) |
 |---|---|---|
@@ -177,22 +220,23 @@ Trained and compared via [`src/models/train.py`](src/models/train.py) and [`src/
 
 ## 8. Evaluation, Generalization Audit, Error Analysis & Robustness
 
-### 8.1 Experimental Split (`data/processed/test.csv`, $n = 1,136$, $87$ Unseen Resumes, $285$ Seen JDs)
+### 8.1 Experimental Benchmark (`data/processed/test.csv`, $n = 1,136$)
 
-> **Important Methodological Note:** `75.00%` Macro F1 on `data/processed/test.csv` is an **experimental benchmark**, not a completely unbiased final-test estimate: (1) `StratifiedGroupKFold` grouped strictly by `resume_hash`, leaving `100%` (`285 / 285`) of `test.csv` JDs overlapping with `train + val`; and (2) `test.csv` was inspected across development iterations, error analysis, and calibration checks.
+> [!IMPORTANT]
+> **Methodological Disclosure:** `75.00%` Macro F1 on `data/processed/test.csv` is documented strictly as an **experimental benchmark**, **not** an unbiased final-test estimate: (1) `StratifiedGroupKFold` grouped solely by `resume_hash` (`0 / 87` resume overlap), leaving **`100%` (`285 / 285`) of `test.csv` JDs overlapping with `train + val`**; and (2) `test.csv` was inspected across development iterations, error analysis, and Stage 2 calibration checks.
 
 | Model | Accuracy | Macro Prec | Macro Rec | **Macro F1** | Weighted F1 | ROC-AUC | PR-AUC | Brier ↓ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **HistGradientBoosting (Hybrid)** | **0.7711** | **0.7616** | **0.7462** | **0.7500** | **0.7672** | **0.8969** | **0.8198** | **0.3441** |
-| HistGB_EngineeredOnly *(ablation)* | 0.6259 | 0.6064 | 0.6200 | 0.6064 | 0.6349 | 0.8226 | 0.6749 | 0.4688 |
+| **HistGradientBoosting (Hybrid, Frozen)** | **0.7711** | **0.7616** | **0.7462** | **0.7500** | **0.7672** | **0.8969** | **0.8198** | **0.3441** |
+| HistGB_EngineeredOnly *(18-feature ablation)* | 0.6259 | 0.6064 | 0.6200 | 0.6064 | 0.6349 | 0.8226 | 0.6749 | 0.4688 |
 | LogisticRegression *(Hybrid)* | 0.5106 | 0.5183 | 0.5309 | 0.5039 | 0.5178 | 0.7086 | 0.5327 | 0.6010 |
 | LinearSVM_Calibrated *(Hybrid)* | 0.5396 | 0.5012 | 0.4263 | 0.4098 | 0.4770 | 0.7066 | 0.5363 | 0.5590 |
 | Baseline_TFIDF_Cosine | 0.4903 | 0.4125 | 0.3866 | 0.3649 | 0.4399 | 0.5831 | 0.4022 | 0.8149 |
 
-### 8.2 Group-Aware Cross-Validation & Unseen-JD Generalization Audit (`train + val`, $n = 6,857$)
-Full audit: [`reports/experiments/unseen_jd_generalization.md`](reports/experiments/unseen_jd_generalization.md) | [`reports/experiments/unseen_jd_ablation.json`](reports/experiments/unseen_jd_ablation.json)
+### 8.2 Fold-Safe Unseen-JD Generalization Audit (`train + val`, $n = 6,857$)
+Full report: [`reports/experiments/unseen_jd_generalization.md`](reports/experiments/unseen_jd_generalization.md) | [`reports/experiments/unseen_jd_ablation.json`](reports/experiments/unseen_jd_ablation.json)
 
-With `TfidfVectorizer` and `PCA` fitted **strictly inside each fold**:
+With `TfidfVectorizer` and `PCA` fitted **strictly inside each training fold** across identical 5-fold `StratifiedGroupKFold` splits:
 
 | Experiment | Features | JD-Grouped 5-Fold F1 | JD ROC-AUC | Resume-Grouped 5-Fold F1 | Resume ROC-AUC |
 |---|---:|---:|---:|---:|---:|
@@ -201,52 +245,53 @@ With `TfidfVectorizer` and `PCA` fitted **strictly inside each fold**:
 | **E3 (`red_jd_pca_80`)** | 80 | `0.5385 ± 0.0363` | 0.7581 | `0.6941 ± 0.0226` *(−0.0133)* | 0.8713 |
 | **E4 (`inter_only_50`)** | 50 | `0.5250 ± 0.0343` | 0.7530 | `0.6427 ± 0.0270` *(−0.0647)* | 0.8359 |
 
-Frozen `E1_full_98` was retained ([`reports/experiments/frozen_model_manifest.json`](reports/experiments/frozen_model_manifest.json)) because stripping `jd_pca` yields only `+0.0113` within fold noise on unseen JDs while severely collapsing unseen-resume generalization (`-0.0749` F1).
+**Model Selection Decision:** Retained the frozen `E1_full_98` model ([`frozen_model_manifest.json`](reports/experiments/frozen_model_manifest.json)). Stripping `jd_pca` (`E2`) yields only `+0.0113` Macro F1 within `±0.0383` fold noise on unseen JDs while severely degrading unseen-candidate Macro F1 by `-0.0749`.
 
 ### 8.3 External Cross-Domain & Single-Shot Untouched Validation
-- **Role Radar `gold_labels.json` (`106` human-reviewed pairs):** Spearman $\rho = 0.5822$ ($p = 5.93 \times 10^{-11}$), Pearson $r = 0.6073$, skill coverage $\rho = 0.5769$.
-- **Single-Shot Untouched `Role Radar phase3_labels` (`13,151` pairs, `542` unseen profiles, `1,970` unseen JDs, 0% overlap with Dataset 1 or `gold_labels`):** Evaluated **exactly once** on the frozen model ([`reports/experiments/untouched_final_eval.json`](reports/experiments/untouched_final_eval.json)): Spearman $\rho = 0.3668$ ($p < 10^{-300}$), Pearson $r = 0.3803$, skill coverage $\rho = 0.4994$, top vs. bottom quartile mean predicted alignment `34.71` vs. `20.61`.
+- **Role Radar `gold_labels.json` (`106` human-reviewed pairs across 15 role families):** Spearman $\rho = 0.5822$ ($p = 5.93 \times 10^{-11}$), Pearson $r = 0.6073$, skill coverage Spearman $\rho = 0.5769$ ([`test_metrics.json`](reports/experiments/test_metrics.json)).
+- **Single-Shot Untouched `Role Radar phase3_labels` ([`untouched_final_eval.json`](reports/experiments/untouched_final_eval.json)):** Evaluated **exactly once** on `13,151` pairs (`542` profiles, `1,970` jobs, **0 overlap** with Dataset 1 or `gold_labels.json`): Spearman $\rho = 0.3668$ ($p < 10^{-300}$), Pearson $r = 0.3803$, skill coverage Spearman $\rho = 0.4994$, top vs. bottom quartile mean predicted score `34.71` vs. `20.61`.
 
-### 8.4 Error Analysis & Robustness Testing
-- **6 High-Confidence Error Cases:** Analyzed in [`reports/error_analysis.md`](reports/error_analysis.md) (`260 / 1,136` misclassifications), identifying sparse-JD fallback inflation (`1.0` coverage fixed to `0.0`), non-tech skill gaps (addressed via ESCO `knowledge` + multi-domain aliases), and proxy-label overlap.
-- **Adversarial, Perturbation & Cross-Domain Suite:** Automated via [`scripts/run_perturbation_study.py`](scripts/run_perturbation_study.py) and [`tests/test_robustness.py`](tests/test_robustness.py) across `6` controlled perturbations, `8` engineering domains, `12` adversarial challenge cases, and `6` canonical candidate scenarios ([`reports/robustness_report.md`](reports/robustness_report.md)).
+### 8.4 Error Analysis & Adversarial Robustness
+- **Error Analysis ([`reports/error_analysis.md`](reports/error_analysis.md)):** Audited `260 / 1,136` test misclassifications (`77.11%` accuracy) across `6` high-confidence error cases — uncovering false positives caused by high whole-document `semantic_cosine` masking missing role depth (`0.56–0.73`), sparse non-tech JDs previously defaulting `mandatory_skill_coverage` to `1.00` (fixed to `NaN`), and false negatives in non-technical roles (`Cost Accountant`, `Staff Accountant`, `Audiologist`, `FP&A`, remediated via ESCO `knowledge` terms + Finance/Operations aliases).
+- **Robustness, Perturbation & Scenario Suite ([`reports/robustness_report.md`](reports/robustness_report.md)):** Verified across `6` controlled perturbations (`3_skill_negation_flip` → `Unsuitable` `44.0`, `Δ -16.1`; `4_keyword_stuffing_spam` → `Unsuitable` `41.8`, `Δ -18.3`), `8` engineering domains, `12` adversarial challenge cases ([`challenge_set.json`](data/challenge/challenge_set.json)), and `6` canonical end-to-end candidate scenarios (`test_six_candidate_scenarios` in [`tests/test_robustness.py`](tests/test_robustness.py)).
 
 ---
 
 ## 9. Critical Thinking Defense
 
-Full evidence-grounded answers to all 6 assignment critical-thinking questions are in [`reports/critical_thinking.md`](reports/critical_thinking.md):
-1. Auditing a suspicious 98% accuracy claim (entity leakage, class-wise/calibration metrics, train–test gap, adversarial checks, external validation).
-2. Systematic root-cause error analysis (cohort slicing, individual error audits, feature ablations/SHAP, label noise isolation).
-3. Improving performance without new data (coverage fallback fixes, regularization, calibration, ESCO `knowledge` extraction).
-4. Handling unseen skills, job roles, and candidate profiles (OOV `normalize()`, transferable skill clusters, MiniLM subwords, `UNKNOWN` abstention).
-5. Post-deployment monitoring & drift detection (PSI/KS feature drift, abstention & gate-override rates, human feedback, canary suites).
-6. Three most significant limitations and concrete mitigations supported by repository experiments.
+Complete evidence-grounded answers to all 6 assignment critical-thinking questions are documented in [`reports/critical_thinking.md`](reports/critical_thinking.md):
+
+1. **Auditing a 98% accuracy headline:** Test for entity/group leakage (catching `476 / 643` leaked resumes), inspect minority-class F1 & multiclass Brier/calibration (`0.8183 / 0.6548 / 0.7768` per-class F1), inspect train-vs-test gap (`0.9364` vs `0.7500`), run adversarial negation/stuffing tests, and benchmark on disjoint external data (Role Radar gold + `13,151` untouched `phase3_labels`).
+2. **Root-cause error diagnosis:** Slice errors by domain/false-positive risk, inspect individual high-confidence failures (`error_analysis.md`), quantify feature-group value via SHAP + `EngOnly` (`+0.1436` F1) and `E1–E4` ablations, and separate irreducible proxy-label noise from deterministic feature bugs.
+3. **Improving without extra data:** Fix structural feature bugs (`NaN` instead of `1.0` coverage on sparse JDs), tune GBDT regularization (`min_samples_leaf=40`, `l2_regularization=5.0`), calibrate probabilities on `val.csv`, and index `2,859` existing ESCO `knowledge` concepts without fetching new labeled data.
+4. **Unseen skills, roles, and profiles:** Preserve OOV skills cleanly in `normalize()`, bridge transferable clusters (`PyTorch ↔ TensorFlow`) as `PARTIALLY_SATISFIED`, lean on subword `all-MiniLM-L6-v2` similarity across 15 external Role Radar families / 8 engineering domains, and abstain via `UNKNOWN` + `manual_review_required`.
+5. **Post-deployment monitoring & drift:** Track PSI/KS drift against training baselines (`exp_known_flag`, `jd_total_skills == 0` domain spikes, embedding centroid shift), monitor abstention & mandatory-gate disagreement rates, capture human-in-the-loop override outcomes, and run automated robustness regression suites.
+6. **Three key limitations & mitigations:** Grounded in proxy-label noise / `351`-JD ceiling (`E1–E4`), unseen-JD & short-profile calibration shift, and scanned-PDF/legacy-`.doc`/unstructured-prose constraints (detailed in Section 11).
 
 ---
 
-## 10. Reproducible Training Instructions & Automated Testing
+## 10. Reproducible Training, Tests & Repository Index
 
-### Full End-to-End Pipeline Reproduction
+### End-to-End Pipeline Reproduction
 ```bash
 # 0. Download public datasets into data/raw/ and data/external/esco/
 python scripts/download_datasets.py
 
-# 1. Audit 3 data sources & build leakage-free StratifiedGroupKFold splits
+# 1. Audit 3 sources & build leakage-free StratifiedGroupKFold splits
 python scripts/audit_all_sources.py
 python -m src.data.preprocessing
 
-# 2. Run statistical EDA & generate figures 01-05
+# 2. Generate EDA stats & figures 01-05
 python scripts/run_eda.py
 
-# 3. Extract 18 hybrid engineered features (TF-IDF fit on train only + MiniLM)
+# 3. Extract 18 structured features (TF-IDF fit strictly on train)
 python -m src.features.feature_engineering
 
-# 4. Train models, run CV tuning + calibration, evaluate, SHAP, Role Radar & error analysis
+# 4. Train, tune, calibrate, evaluate, compute SHAP & Role Radar benchmarks
 python -m src.models.train
 python -m src.models.evaluate
 
-# 5. Run perturbation, 8-domain, and challenge robustness suite
+# 5. Run perturbation, 8-domain & challenge-set robustness benchmarks
 python scripts/run_perturbation_study.py
 ```
 
@@ -254,22 +299,21 @@ python scripts/run_perturbation_study.py
 ```bash
 pytest tests/ -v
 ```
-All tests span 8 modules: [`test_app.py`](tests/test_app.py), [`test_data.py`](tests/test_data.py), [`test_features.py`](tests/test_features.py), [`test_parsing.py`](tests/test_parsing.py), [`test_prediction.py`](tests/test_prediction.py), [`test_robustness.py`](tests/test_robustness.py), [`test_skills.py`](tests/test_skills.py), and [`test_uncertainty.py`](tests/test_uncertainty.py).
+All **57 automated tests** span 8 test suites covering data leakage, document parsing (PDF/DOCX/timelines/clauses), skill extraction & cache-only ESCO loading, feature leakage guards, `predict()` contract & `"Unsuitable"` labeling, 5-state uncertainty/OR-group/certification gating, Streamlit UI execution, and adversarial/scenario robustness:
+[`test_app.py`](tests/test_app.py) | [`test_data.py`](tests/test_data.py) | [`test_features.py`](tests/test_features.py) | [`test_parsing.py`](tests/test_parsing.py) | [`test_prediction.py`](tests/test_prediction.py) | [`test_robustness.py`](tests/test_robustness.py) | [`test_skills.py`](tests/test_skills.py) | [`test_uncertainty.py`](tests/test_uncertainty.py).
 
 <details>
-<summary><strong>Repository File & Artifact Index</strong></summary>
+<summary><strong>Complete Repository File & Artifact Index</strong></summary>
 
-- `app/streamlit_app.py` — Streamlit decision-support dashboard
-- `src/data/` — `loader.py`, `preprocessing.py`
-- `src/parsing/` — `resume_parser.py`, `job_parser.py`
-- `src/nlp/` — `skill_taxonomy.py`, `skill_extractor.py`, `semantic_matcher.py`, `text_processor.py`
-- `src/features/` — `feature_engineering.py`
-- `src/models/` — `baseline.py`, `projector.py`, `train.py`, `evaluate.py`, `predict.py`
-- `src/intelligence/` — `evidence_engine.py`, `requirement_verifier.py`, `uncertainty_engine.py`, `explanation_engine.py`, `recommendation_engine.py`
-- `scripts/` — `download_datasets.py`, `audit_all_sources.py`, `run_eda.py`, `run_perturbation_study.py`
-- `notebooks/` — `01_data_understanding.ipynb` through `05_model_experiments.ipynb`
-- `models/` — Pretrained inference bundle (`best_model.joblib`, `feature_pipeline.joblib`, `semantic_projector.joblib`, `esco_taxonomy_cache.joblib`)
-- `reports/` — `dataset_audit.md`, `findings.md`, `error_analysis.md`, `robustness_report.md`, `critical_thinking.md`, `figures/01..08.png`, and `experiments/` logs (`cv_tuning_log.csv`, `model_comparison.csv`, `test_metrics.json`, `frozen_model_manifest.json`, `stage2_calibration_ablation.json`, `unseen_jd_ablation.json`, `unseen_jd_generalization.md`, `untouched_final_eval.json`)
+- **Application & Deployment:** [`app/streamlit_app.py`](app/streamlit_app.py), [`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore), [`.streamlit/config.toml`](.streamlit/config.toml), [`requirements.txt`](requirements.txt)
+- **Data & Parsing:** [`src/data/loader.py`](src/data/loader.py), [`src/data/preprocessing.py`](src/data/preprocessing.py), [`src/parsing/resume_parser.py`](src/parsing/resume_parser.py), [`src/parsing/job_parser.py`](src/parsing/job_parser.py)
+- **NLP & Feature Engineering:** [`src/nlp/skill_taxonomy.py`](src/nlp/skill_taxonomy.py), [`src/nlp/skill_extractor.py`](src/nlp/skill_extractor.py), [`src/nlp/semantic_matcher.py`](src/nlp/semantic_matcher.py), [`src/nlp/text_processor.py`](src/nlp/text_processor.py), [`src/features/feature_engineering.py`](src/features/feature_engineering.py)
+- **Models & Inference:** [`src/models/baseline.py`](src/models/baseline.py), [`src/models/projector.py`](src/models/projector.py), [`src/models/train.py`](src/models/train.py), [`src/models/evaluate.py`](src/models/evaluate.py), [`src/models/predict.py`](src/models/predict.py)
+- **Intelligence Layer:** [`src/intelligence/evidence_engine.py`](src/intelligence/evidence_engine.py), [`src/intelligence/requirement_verifier.py`](src/intelligence/requirement_verifier.py), [`src/intelligence/uncertainty_engine.py`](src/intelligence/uncertainty_engine.py), [`src/intelligence/explanation_engine.py`](src/intelligence/explanation_engine.py), [`src/intelligence/recommendation_engine.py`](src/intelligence/recommendation_engine.py), [`src/utils/helpers.py`](src/utils/helpers.py)
+- **Scripts:** [`scripts/download_datasets.py`](scripts/download_datasets.py), [`scripts/audit_dataset.py`](scripts/audit_dataset.py), [`scripts/audit_local_files.py`](scripts/audit_local_files.py), [`scripts/audit_all_sources.py`](scripts/audit_all_sources.py), [`scripts/run_eda.py`](scripts/run_eda.py), [`scripts/run_perturbation_study.py`](scripts/run_perturbation_study.py), [`scripts/deploy_hf_space.py`](scripts/deploy_hf_space.py)
+- **Notebooks:** [`01_data_understanding.ipynb`](notebooks/01_data_understanding.ipynb) through [`05_model_experiments.ipynb`](notebooks/05_model_experiments.ipynb)
+- **Tracked Model Bundle (`models/`):** `best_model.joblib`, `feature_pipeline.joblib`, `semantic_projector.joblib`, `esco_taxonomy_cache.joblib`
+- **Reports & Experiment Logs (`reports/`):** `dataset_audit.md`, `findings.md`, `error_analysis.md`, `robustness_report.md`, `critical_thinking.md`, `figures/01..08.png`, and `experiments/` (`cv_tuning_log.csv`, `model_comparison.csv`, `training_summary.json`, `test_metrics.json`, `stage2_calibration_ablation.json`, `frozen_model_manifest.json`, `unseen_jd_ablation.json`, `unseen_jd_generalization.md`, `untouched_final_eval.json`, `robustness_results.json`)
 
 </details>
 
@@ -278,20 +322,20 @@ All tests span 8 modules: [`test_app.py`](tests/test_app.py), [`test_data.py`](t
 ## 11. Assumptions, Known Limitations & Future Improvements
 
 ### Key Assumptions
-- Evaluation suitability is modeled on English-language resumes and job descriptions.
-- Missing skills or unstated work timelines represent `UNKNOWN` verification states, never confirmed absence.
-- Automated predictions serve as **decision-support** alongside mandatory-requirement gating and human review rather than autonomous hiring decisions.
+- Candidate resumes and job descriptions are written in English.
+- Missing or unstated skills, experience durations, and unextracted JD clauses represent **`UNKNOWN`** verification states rather than confirmed mismatches (`NOT_SATISFIED`).
+- Resume Engine operates as **recruiter decision-support** (`manual_review_required` + deterministic mandatory gating), never an autonomous hiring decision-maker.
 
-### Known Limitations & Future Work
-1. **Proxy Labels & Adjacent-Class Overlap:** Dataset 1 (`8,000` rows from `643` resumes / `351` JDs) uses proxy fit labels rather than verified hiring outcomes, with overlapping `Potential Fit` and `Good Fit` distributions; future work should calibrate against real recruiter shortlist/interview outcomes.
-2. **Unseen-JD Generalization & Length Calibration Shift:** Resume-grouped 5-fold CV achieves `0.7074` Macro F1 (`0.7500` experimental test), whereas JD-grouped CV drops to `0.5305 ± 0.0220` due to the small `351`-JD pool, and concise `20–40` word Role Radar profiles score lower on raw probabilities (`mean_pred = 33.52` on gold, `26.42` on `phase3_labels`) despite significant rank correlations ($\rho = 0.5822$ and $\rho = 0.3668$). Expanding unique training JDs and pooling section-level MiniLM embeddings would improve cross-JD calibration.
-3. **Untouched Multi-Page Evaluation Set Scope:** Our single-shot untouched external evaluation (`13,151` pairs) uses `gemini-2.5-flash-lite+static` continuous teacher labels on concise profiles rather than multi-page human ground truth.
-4. **Scanned PDFs, Legacy `.doc` & Free-Form Prose:** Text-based `.pdf`, `.docx`, `.txt`, and plain text are supported natively, while image-only/scanned PDFs require OCR (Tesseract/PaddleOCR), legacy binary `.doc` files are rejected with an explicit error, and implicit soft requirements in long unstructured prose (`> 14` words without requirement cues) still rely on manual review.
+### Known Limitations & Future Improvements
+1. **Proxy Supervised Labels & Small Unique JD Pool:** Dataset 1 (`8,000` raw / `7,993` clean rows) contains only `643` resumes and `351` unique JDs with noisy external proxy labels rather than verified hiring outcomes. Resume-grouped 5-fold CV achieves `0.7074 ± 0.0182` Macro F1 (`0.7500` experimental test with `100%` JD overlap), whereas JD-grouped 5-fold CV reaches `0.5305 ± 0.0220`. Expanding training data across diverse unseen JDs and real recruiter shortlist outcomes is the highest-leverage improvement.
+2. **Short-Profile Score Calibration Shift:** Concise structured profiles (`20–40` words in Role Radar) yield systematically conservative predicted scores (`mean_pred = 33.52` on `gold_labels` vs `76.10` gold composite; `26.42` vs `69.36` on `phase3_labels`) despite statistically significant rank correlations ($\rho = 0.5822$ and $\rho = 0.3668$). Section-pooled MiniLM features and length-invariant score calibration would narrow this gap.
+3. **Untouched External Ground Truth Nuance:** Our `13,151`-pair untouched Role Radar `phase3_labels` evaluation relies on continuous (`56–98`) `gemini-2.5-flash-lite+static` teacher scores lacking random low-fit negatives (`min = 56`), measuring monotonic ranking rather than 3-class accuracy on multi-page human labels.
+4. **Input Formats & Unstructured Soft Prose:** Native digital `.pdf`, `.docx`, `.txt`, and plain text are supported cleanly, while image-only/scanned PDFs require OCR (`Tesseract`/`PaddleOCR`), legacy binary `.doc` is rejected explicitly, and implicit soft requirements in long prose without requirement cues are marked `UNKNOWN` for manual review.
 
 ---
 
 ## 12. AI Usage Disclosure & License
 
-AI coding assistance (Google Antigravity) was used during development for scaffolding modules, debugging, refactoring, and drafting documentation. All datasets, preprocessing pipelines, ML training runs, ablations, robustness studies, and `pytest` validations were executed and verified locally by the developer. **External LLM APIs are never used for predictions inside Resume Engine.**
+AI coding assistance (Google Antigravity) was used during development for scaffolding modules, refactoring, debugging, and drafting documentation. All dataset audits, preprocessing splits, ML model trainings, `E1–E4` and calibration ablations, robustness benchmarks, and `pytest` validations were executed and verified locally by the developer. **Zero external LLM APIs are called inside Resume Engine predictions or the UI.**
 
 Licensed under the **MIT License** — see [`LICENSE`](LICENSE).
