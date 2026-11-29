@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Hybrid Feature Engineering Pipeline
+Resume Engine — Hybrid Feature Engineering Pipeline
 ===================================================
 Combines lexical (TF-IDF, Jaccard), semantic (all-MiniLM-L6-v2),
 skill taxonomy (mandatory/preferred/related coverage, negation, context),

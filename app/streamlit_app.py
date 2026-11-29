@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Streamlit Decision-Support Application
+Resume Engine — Streamlit Decision-Support Application
 ===================================================
 Beyond Keywords. Towards Intelligent Matching.
 
@@ -31,7 +31,7 @@ from src.models.predict import _load_prediction_artifacts, predict
 # Page Config & Session State Initialization
 # ------------------------------------------------------------------
 st.set_page_config(
-    page_title="MATCHMIND AI — Candidate Intelligence & Evidence Engine",
+    page_title="Resume Engine — Candidate Intelligence & Evidence Engine",
     page_icon=":material/psychology:",
     layout="wide",
 )
@@ -60,7 +60,7 @@ def format_markdown_report(candidate_name: str, result: Dict[str, Any]) -> str:
     qual = result.get("qualification_assessment", {})
 
     lines = [
-        f"# MATCHMIND AI — Candidate Assessment Report: {candidate_name}",
+        f"# Resume Engine — Candidate Assessment Report: {candidate_name}",
         "",
         "## Summary",
         f"- **Suitability:** {result['suitability']}",
@@ -219,7 +219,7 @@ def render_assessment(candidate_name: str, result: Dict[str, Any]) -> None:
         st.download_button(
             label="Download Markdown report",
             data=format_markdown_report(candidate_name, result),
-            file_name=f"matchmind_report_{safe_name}.md",
+            file_name=f"resume_engine_report_{safe_name}.md",
             mime="text/markdown",
             width="stretch",
             icon=":material/description:",
@@ -228,7 +228,7 @@ def render_assessment(candidate_name: str, result: Dict[str, Any]) -> None:
         st.download_button(
             label="Download JSON report",
             data=json.dumps(result, indent=2),
-            file_name=f"matchmind_report_{safe_name}.json",
+            file_name=f"resume_engine_report_{safe_name}.json",
             mime="application/json",
             width="stretch",
             icon=":material/data_object:",
@@ -238,7 +238,7 @@ def render_assessment(candidate_name: str, result: Dict[str, Any]) -> None:
 # ------------------------------------------------------------------
 # Header & Sidebar
 # ------------------------------------------------------------------
-st.title("MATCHMIND AI")
+st.title("Resume Engine")
 st.caption("Intelligent Candidate–Job Suitability & Evidence Engine · Beyond Keywords. Towards Intelligent Matching.")
 
 with st.sidebar:
@@ -264,7 +264,7 @@ with st.sidebar:
             "Preferred: Familiarity with AWS and TensorFlow is an advantage."
         )
     st.info(
-        "MATCHMIND AI is a decision-support tool for recruiters, not an autonomous hiring authority. "
+        "Resume Engine is a decision-support tool for recruiters, not an autonomous hiring authority. "
         "Alignment scores reflect proxy suitability patterns, not employment probability.",
         title="Responsible AI notice",
     )

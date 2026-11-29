@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Supervised Model Training & Hyperparameter Optimization
+Resume Engine — Supervised Model Training & Hyperparameter Optimization
 ======================================================================
 Trains and compares 3 supervised architectures on leakage-free splits:
   1. Logistic Regression (L2-regularized, class-balanced)

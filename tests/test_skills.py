@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Phase 5 NLP & Skill Intelligence Tests
+Resume Engine — Phase 5 NLP & Skill Intelligence Tests
 =====================================================
 Validates ESCO v1.2.0 taxonomy loading, alias normalization,
 related-vs-identical skill distinction, negation detection,
@@ -117,3 +117,11 @@ def test_multidomain_non_tech_esco_extraction():
     biz_skills = extract_skills_from_text(biz_text, enable_fuzzy=False)
     for expected in ["FP&A", "Budgeting", "SEO", "CRM", "HubSpot", "Supply Chain Management", "Procurement", "Stakeholder Management"]:
         assert expected in biz_skills
+
+
+def test_taxonomy_loads_from_cache_without_raw_csv(tmp_path):
+    # Simulates a fresh GitHub clone where raw data/external/esco/skills_en.csv is absent
+    tax = SkillTaxonomy(esco_dir=tmp_path / "missing_esco", load_esco=True)
+    assert tax.esco_loaded is True
+    assert len(tax.canonical_skills) > 13000
+    assert tax.normalize("sklearn") == ("scikit-learn", True)

@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Phase 10 Streamlit App Smoke Test
+Resume Engine — Phase 10 Streamlit App Smoke Test
 ================================================
 Uses Streamlit's built-in `AppTest` harness to verify `app/streamlit_app.py`
 boots, renders cleanly without exceptions, and executes a sample prediction.

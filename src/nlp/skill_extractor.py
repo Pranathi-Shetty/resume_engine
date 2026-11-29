@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Evidence-Grounded Skill Extractor
+Resume Engine — Evidence-Grounded Skill Extractor
 ================================================
 Extracts skills from resumes and job descriptions with:
   - Exact + alias normalization (via SkillTaxonomy)

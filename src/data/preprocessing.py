@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Data Preprocessing & Leakage-Free Splitting
+Resume Engine — Data Preprocessing & Leakage-Free Splitting
 ==========================================================
 Handles text normalization, exact pair deduplication, and
 group-stratified splitting (grouped by resume_hash) so no

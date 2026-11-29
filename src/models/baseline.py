@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Baseline Model (TF-IDF + Cosine Similarity)
+Resume Engine — Baseline Model (TF-IDF + Cosine Similarity)
 ===========================================================
 Simple lexical baseline predicting (`No Fit`, `Potential Fit`, `Good Fit`)
 from TF-IDF cosine similarity using thresholds tuned on validation data.

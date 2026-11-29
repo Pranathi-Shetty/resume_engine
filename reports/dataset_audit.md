@@ -1,4 +1,4 @@
-# MATCHMIND AI — Comprehensive 3-Source Dataset Audit
+# Resume Engine — Comprehensive 3-Source Dataset Audit
 
 > Generated: 2026-11-28  
 > Audit Scripts: `scripts/audit_dataset.py`, `scripts/audit_local_files.py`, `scripts/audit_all_sources.py`  
@@ -8,7 +8,7 @@
 
 ## Executive Summary — Download & Readiness Status
 
-| # | Dataset | Local Path | Downloaded? | Primary Role in MATCHMIND AI | Verdict |
+| # | Dataset | Local Path | Downloaded? | Primary Role in Resume Engine | Verdict |
 |---|---------|-----------|-------------|------------------------------|---------|
 | 1 | **Resume–Job Description Fit** | `data/raw/resume_job_fit/` | ✅ Yes (`train.csv`, `test.csv`) | Supervised training & evaluation | ✅ Usable with **group-stratified split** (to eliminate 476-resume leakage) |
 | 2 | **Role Radar** | `data/raw/role_radar/` | ✅ Yes (8 JSON files) | Cross-domain & gold-set evaluation | ✅ Usable as **secondary & gold-eval** benchmark (note LLM-teacher labels) |

@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Skill Taxonomy (ESCO v1.2.0 + Custom Tech Dictionary)
+Resume Engine — Skill Taxonomy (ESCO v1.2.0 + Custom Tech Dictionary)
 =====================================================================
 Provides:
   - Canonical skill normalization (aliases like 'sklearn' -> 'scikit-learn')
@@ -306,16 +306,14 @@ class SkillTaxonomy:
 
     def _load_esco(self, esco_dir: Path) -> None:
         skills_path = esco_dir / "skills_en.csv"
-        if not skills_path.exists():
-            logger.warning(f"ESCO skills_en.csv not found at {skills_path}; using custom taxonomy only.")
-            return
-
         cache_path = MODELS_DIR / "esco_taxonomy_cache.joblib"
-        csv_mtime = skills_path.stat().st_mtime
+        csv_mtime = skills_path.stat().st_mtime if skills_path.exists() else None
+
         if cache_path.exists():
             try:
                 cached = joblib.load(cache_path)
-                if cached.get("mtime") == csv_mtime and cached.get("version") == 3:
+                # Load prebuilt ESCO cache if source matches OR when running inference from a cloned repo without raw CSVs
+                if cached.get("version") == 3 and (csv_mtime is None or cached.get("mtime") == csv_mtime):
                     self.canonical_skills = set(cached["canonical_skills"])
                     self.alias_to_canonical = dict(cached["alias_to_canonical"])
                     # Always overlay latest curated custom aliases
@@ -331,6 +329,10 @@ class SkillTaxonomy:
                     return
             except Exception:
                 pass
+
+        if not skills_path.exists():
+            logger.warning(f"ESCO skills_en.csv not found at {skills_path} and no valid cache; using custom taxonomy only.")
+            return
 
         df = pd.read_csv(
             skills_path,

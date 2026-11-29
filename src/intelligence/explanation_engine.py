@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Explanation Engine
+Resume Engine — Explanation Engine
 =================================
 Generates human-readable, evidence-backed explanations combining:
   1. Deterministic requirement & evidence reasoning

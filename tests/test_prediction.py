@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Phase 9 Prediction API Tests
+Resume Engine — Phase 9 Prediction API Tests
 ===========================================
 Validates the standalone `predict(resume, job_description)` contract:
   - JSON serializability & required schema keys
@@ -52,7 +52,7 @@ def test_predict_contract_and_json_serializable():
     assert REQUIRED_KEYS.issubset(set(res.keys()))
     assert isinstance(res["matching_score"], float)
     assert 0.0 <= res["matching_score"] <= 100.0
-    assert res["suitability"] in {"Suitable", "Partially Suitable", "Not Suitable", "Unknown"}
+    assert res["suitability"] in {"Suitable", "Partially Suitable", "Unsuitable", "Unknown"}
     assert "Python" in res["matched_skills"]
     assert res["missing_mandatory_requirements"] == []
     # Strictly JSON serializable
@@ -156,6 +156,14 @@ def test_related_skill_visibility_and_cert_priority_in_predict():
     assert by_req["TensorFlow"]["related_skill_found"] == "PyTorch"
     assert by_req["Certification: PMP"]["priority"] == "mandatory"
     assert isinstance(json.dumps(res), str)
+
+
+def test_unsuitable_label_emitted_on_explicit_mismatch():
+    resume = "Backend Engineer with 4 years in Java and Spring Boot. No experience with Python or TensorFlow."
+    jd = "Python ML Engineer. Mandatory: Python proficiency and TensorFlow experience."
+    res = predict(resume, jd)
+    assert res["suitability"] == "Unsuitable"
+    assert res["matching_score"] <= 44.0
 
     bad_jd_res = predict("Experienced Python Engineer with 5 years experience.", "   ")
     assert bad_jd_res["suitability"] == "Unknown"

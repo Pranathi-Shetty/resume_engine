@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Resume Parser
+Resume Engine — Resume Parser
 ============================
 Extracts structured signals from PDF files (via PyMuPDF) or plain text:
   - Multi-page PDF text extraction with failure detection

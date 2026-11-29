@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Comprehensive Model Evaluation & Error Analysis
+Resume Engine — Comprehensive Model Evaluation & Error Analysis
 ==============================================================
 Evaluates Baseline + 3 Supervised Models (+ Engineered-only ablation)
 on the held-out leakage-free test split (`hybrid_test.csv`),
@@ -186,7 +186,7 @@ def generate_error_analysis(
             break
 
     lines = [
-        "# MATCHMIND AI — Error Analysis (Held-Out Test Split)\n",
+        "# Resume Engine — Error Analysis (Held-Out Test Split)\n",
         f"> Analyzed on leakage-free `test.csv` ($n = {len(test_raw)}$, total misclassifications = {len(mis)}, accuracy = {(y_true == y_pred).mean():.2%}).\n",
         "---\n",
     ]

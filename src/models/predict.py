@@ -1,10 +1,10 @@
 """
-MATCHMIND AI — Standalone Prediction Interface
+Resume Engine — Standalone Prediction Interface
 ==============================================
 Public callable API: `predict(resume, job_description) -> dict`
 
 Works completely independently of Streamlit and returns a strictly
-JSON-serializable dictionary conforming to the MATCHMIND AI output contract.
+JSON-serializable dictionary conforming to the Resume Engine output contract.
 
 Scoring & Decision Methodology:
   1. Parse resume (PDF bytes/path or plain text) and job description.
@@ -54,7 +54,7 @@ logger = get_logger(__name__)
 EXTERNAL_SUITABILITY_MAP: Dict[str, str] = {
     "Good Fit": "Suitable",
     "Potential Fit": "Partially Suitable",
-    "No Fit": "Not Suitable",
+    "No Fit": "Unsuitable",
     "Unknown": "Unknown",
 }
 
@@ -135,7 +135,7 @@ def predict(
         filename: Optional original filename when `resume` is passed as raw bytes.
 
     Returns:
-        JSON-serializable dictionary matching the MATCHMIND AI output contract.
+        JSON-serializable dictionary matching the Resume Engine output contract.
     """
     # 1. Validate inputs gracefully
     if not isinstance(job_description, str) or not _has_meaningful_alpha(job_description, min_words=2):

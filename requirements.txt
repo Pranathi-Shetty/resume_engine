@@ -1,5 +1,5 @@
 # ============================================================
-# MATCHMIND AI — Dependencies
+# Resume Engine — Dependencies
 # Beyond Keywords. Towards Intelligent Matching.
 # ============================================================
 

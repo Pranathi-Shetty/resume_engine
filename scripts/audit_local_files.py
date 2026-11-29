@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Local Dataset File Audit
+Resume Engine — Local Dataset File Audit
 =======================================
 Discovers CSV/JSON/Parquet files in data/raw/resume_job_fit,
 inspects shape, missing values, duplicates, and unique counts,

@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Phase 2 Data Layer Tests
+Resume Engine — Phase 2 Data Layer Tests
 =======================================
 Validates data loading, normalization, deduplication,
 leakage-free group-stratified splitting, and challenge set integrity.

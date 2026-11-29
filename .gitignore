@@ -49,13 +49,17 @@ data/challenge/**/*.csv
 !data/external/.gitkeep
 !data/challenge/.gitkeep
 
-# --- Trained Models ---
+# --- Trained Models (keep lightweight inference bundle tracked for zero-setup predict()) ---
 models/*.pkl
 models/*.joblib
 models/*.bin
 models/*.pt
 models/minilm_onnx/
 !models/.gitkeep
+!models/best_model.joblib
+!models/feature_pipeline.joblib
+!models/semantic_projector.joblib
+!models/esco_taxonomy_cache.joblib
 
 # --- Sentence-Transformers Cache ---
 .cache/
@@ -71,8 +75,7 @@ mlflow.db
 # --- SHAP ---
 *.shap
 
-# --- Reports (keep markdown, ignore generated images) ---
-reports/figures/*.png
+# --- Reports (keep generated EDA & evaluation PNGs for GitHub viewers) ---
 reports/figures/*.jpg
 reports/figures/*.svg
 !reports/figures/.gitkeep

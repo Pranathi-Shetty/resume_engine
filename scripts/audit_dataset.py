@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Dataset Audit Script
+Resume Engine — Dataset Audit Script
 =====================================
 Downloads the resume-job-description-fit dataset from HuggingFace
 and performs a comprehensive quality audit.
@@ -23,7 +23,7 @@ from datasets import load_dataset
 # 1. LOAD THE DATASET
 # ============================================================
 print("=" * 60)
-print("MATCHMIND AI — Dataset Audit")
+print("Resume Engine — Dataset Audit")
 print("=" * 60)
 print("\n[1/7] Loading dataset from HuggingFace...")
 
@@ -217,7 +217,7 @@ print(f"  File size: {os.path.getsize(raw_path) / (1024*1024):.1f} MB")
 print("\n\nGenerating reports/dataset_audit.md ...")
 
 report_lines = []
-report_lines.append("# MATCHMIND AI — Dataset Audit Report\n")
+report_lines.append("# Resume Engine — Dataset Audit Report\n")
 report_lines.append(f"> Generated: {pd.Timestamp.now().strftime('%Y-%m-%d %H:%M')}\n")
 report_lines.append("---\n")
 

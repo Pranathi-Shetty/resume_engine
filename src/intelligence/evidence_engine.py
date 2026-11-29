@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Evidence Engine
+Resume Engine — Evidence Engine
 ==============================
 Traces every job requirement (skills, experience, education, certifications)
 back to verbatim evidence in the candidate's resume.

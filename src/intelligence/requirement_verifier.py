@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Requirement Verifier & Mandatory Gating
+Resume Engine — Requirement Verifier & Mandatory Gating
 ======================================================
 Implements 5-state verification:
   - SATISFIED

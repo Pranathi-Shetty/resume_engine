@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Text Processor
+Resume Engine — Text Processor
 =============================
 Provides fast sentence segmentation, tokenization, and lemmatization.
 

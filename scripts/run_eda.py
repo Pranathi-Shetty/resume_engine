@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Phase 3 Exploratory Data Analysis (EDA)
+Resume Engine — Phase 3 Exploratory Data Analysis (EDA)
 =======================================================
 Runs statistical analysis on the leakage-free training split
 (data/processed/train.csv) and generates visualizations in reports/figures/.

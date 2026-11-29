@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Job Description Parser
+Resume Engine — Job Description Parser
 =====================================
 Extracts structured requirements from unstructured job descriptions:
   - Job title & inferred domain category

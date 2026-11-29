@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Phase 6 Feature Engineering Tests
+Resume Engine — Phase 6 Feature Engineering Tests
 ================================================
 Validates leakage-free fit/transform, all 18 feature columns,
 missing-experience flag vs 0-years distinction, and negation/stuffing signals.

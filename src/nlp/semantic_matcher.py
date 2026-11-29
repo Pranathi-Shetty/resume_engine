@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Semantic Matcher (ONNX MiniLM Fast-Path)
+Resume Engine — Semantic Matcher (ONNX MiniLM Fast-Path)
 =======================================================
 Computes dense semantic similarity and traces requirements to
 supporting resume sentences using `all-MiniLM-L6-v2`.

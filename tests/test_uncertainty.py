@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Phase 8 Intelligence & Uncertainty Tests
+Resume Engine — Phase 8 Intelligence & Uncertainty Tests
 =======================================================
 Validates:
   - Evidence grounding (no fabricated evidence)

@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Phase 4 Document Parsing Tests
+Resume Engine — Phase 4 Document Parsing Tests
 =============================================
 Validates PDF extraction (multi-page + failure modes), section segmentation,
 non-overlapping experience timeline math, and JD mandatory/preferred separation.

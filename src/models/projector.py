@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Semantic Interaction Projector
+Resume Engine — Semantic Interaction Projector
 =============================================
 Projects 384-dim all-MiniLM-L6-v2 embeddings into compact, leak-free
 interaction features fitted strictly on training embeddings:

@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Uncertainty & Abstention Engine
+Resume Engine — Uncertainty & Abstention Engine
 ==============================================
 Evaluates prediction reliability, distinguishes confidence from hiring probability,
 and flags `manual_review_required=True` when evidence is sparse, conflicting,

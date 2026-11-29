@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Counterfactual Candidate Improvement Engine
+Resume Engine — Counterfactual Candidate Improvement Engine
 ========================================================
 Generates actionable, honest improvement recommendations grounded
 strictly in verified gaps. Never encourages fabricating skills

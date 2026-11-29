@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Controlled Perturbation & Cross-Domain Robustness Study
+Resume Engine — Controlled Perturbation & Cross-Domain Robustness Study
 ======================================================================
 Measures prediction stability under controlled adversarial modifications
 and evaluates cross-domain behavior across 8 technical job categories.
@@ -178,7 +178,7 @@ def main() -> None:
     save_json({"perturbations": pert, "cross_domain": cross, "challenge_set": chal}, REPORTS_DIR / "experiments" / "robustness_results.json")
 
     lines = [
-        "# MATCHMIND AI — Robustness, Adversarial & Cross-Domain Evaluation\n",
+        "# Resume Engine — Robustness, Adversarial & Cross-Domain Evaluation\n",
         "Generated via `python scripts/run_perturbation_study.py`.\n",
         "## 1. Controlled Perturbation Experiments\n",
         "| Perturbation | Suitability | Score | Δ Score | Manual Review | Missing Mandatory |",

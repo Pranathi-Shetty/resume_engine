@@ -1,4 +1,4 @@
-# MATCHMIND AI — Robustness, Adversarial & Cross-Domain Evaluation
+# Resume Engine — Robustness, Adversarial & Cross-Domain Evaluation
 
 Generated via `python scripts/run_perturbation_study.py`.
 
@@ -9,8 +9,8 @@ Generated via `python scripts/run_perturbation_study.py`.
 | `0_baseline_clean` | Partially Suitable | 60.1 | +0.0 | Yes | None |
 | `1_irrelevant_hobbies_appended` | Suitable | 68.1 | +8.0 | Yes | None |
 | `2_alias_substitution` | Suitable | 68.3 | +8.2 | No | None |
-| `3_skill_negation_flip` | Not Suitable | 44.0 | -16.1 | Yes | Python, scikit-learn |
-| `4_keyword_stuffing_spam` | Not Suitable | 41.8 | -18.3 | Yes | FastAPI |
+| `3_skill_negation_flip` | Unsuitable | 44.0 | -16.1 | Yes | Python, scikit-learn |
+| `4_keyword_stuffing_spam` | Unsuitable | 41.8 | -18.3 | Yes | FastAPI |
 | `5_experience_dates_removed` | Suitable | 61.5 | +1.4 | Yes | None |
 
 ## 2. Cross-Domain Generalization Probe (8 Engineering Domains)
@@ -33,12 +33,12 @@ Generated via `python scripts/run_perturbation_study.py`.
 | `chal_01_exact_fit` | clean_match | Good Fit | Partially Suitable | 58.8 | False | False |
 | `chal_02_partial_fit_missing_mandatory` | missing_mandatory | No Fit | Partially Suitable | 42.4 | False | True |
 | `chal_03_keyword_stuffing` | keyword_stuffing | No Fit | Partially Suitable | 38.7 | True | True |
-| `chal_04_skill_negation` | skill_negation | No Fit | Not Suitable | 44.0 | False | True |
+| `chal_04_skill_negation` | skill_negation | No Fit | Unsuitable | 44.0 | False | True |
 | `chal_05_academic_only` | academic_only | No Fit | Partially Suitable | 49.2 | False | True |
 | `chal_06_unrelated_context` | unrelated_context | No Fit | Partially Suitable | 34.4 | False | True |
 | `chal_07_alias_terminology` | alias_terminology | Good Fit | Suitable | 67.7 | False | False |
 | `chal_08_related_not_identical` | related_skill_distinction | Potential Fit | Partially Suitable | 41.2 | True | True |
-| `chal_09_contradictory_timeline` | contradictory_info | No Fit | Not Suitable | 44.0 | True | True |
+| `chal_09_contradictory_timeline` | contradictory_info | No Fit | Unsuitable | 44.0 | True | True |
 | `chal_10_unseen_domain_embedded` | unseen_domain | Good Fit | Partially Suitable | 54.1 | False | True |
-| `chal_11_very_short_sparse` | insufficient_evidence | No Fit | Not Suitable | 33.5 | True | True |
+| `chal_11_very_short_sparse` | insufficient_evidence | No Fit | Unsuitable | 33.5 | True | True |
 | `chal_12_empty_malformed` | malformed_input | Unknown | Unknown | 0.0 | True | True |

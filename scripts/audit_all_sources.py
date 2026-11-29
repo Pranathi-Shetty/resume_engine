@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Comprehensive 3-Source Dataset Audit
+Resume Engine — Comprehensive 3-Source Dataset Audit
 ===================================================
 Audits all three data sources:
   1. Resume-Job Description Fit (data/raw/resume_job_fit/)

@@ -1,12 +1,12 @@
-# MATCHMIND AI — Critical Thinking & Technical Defense
+# Resume Engine — Critical Thinking & Technical Defense
 
-> Evidence-grounded responses to the six core ML engineering questions, citing actual experimental findings from the MATCHMIND AI repository.
+> Evidence-grounded responses to the six core ML engineering questions, citing actual experimental findings from the Resume Engine repository.
 
 ---
 
 ## 1. How would you verify whether a model reporting 98% accuracy is reliable?
 
-A 98% accuracy headline on resume–job matching is an immediate red flag for **data leakage, class imbalance, or shortcut learning**, not proof of real-world generalization. To verify reliability, I would run five systematic checks (all implemented in MATCHMIND AI):
+A 98% accuracy headline on resume–job matching is an immediate red flag for **data leakage, class imbalance, or shortcut learning**, not proof of real-world generalization. To verify reliability, I would run five systematic checks (all implemented in Resume Engine):
 
 1. **Check for Entity / Group Leakage Across Splits:**  
    In our audit of `cnamuangtoun/resume-job-description-fit` (`8,000` rows), we discovered only **643 unique resumes** and **351 unique job descriptions**, and **476 of those 643 resumes appeared in BOTH HuggingFace's default `train` and `test` splits**. Furthermore, EDA showed **20.0% (92/459)** of training resumes are labeled `No Fit` in 100% of their pairings. Replacing the leaky split with `StratifiedGroupKFold` grouped by `resume_hash` (0 resume overlap) yielded an **experimental** held-out `test.csv` score of **77.11% accuracy / 0.7500 Macro F1** (`0.7025 ± 0.0224` 5-fold CV inside `train+val`). Crucially, because `100%` (`285/285`) of `test.csv` JDs still overlap with `train+val` (and `jd_hash`-grouped CV drops to `0.5174 ± 0.0353`), `0.7500` is documented strictly as an experimental benchmark rather than an untouched final-test estimate.
@@ -81,6 +81,6 @@ I follow a structured, top-down diagnostic workflow:
 
 | # | Limitation | Observed Evidence | Concrete Engineering Fix |
 |---|---|---|---|
-| 1 | **Proxy Training Labels (Not Real Hiring Outcomes)** | Dataset 1 labels come from external annotation/heuristics (`8,000` rows from only `643` resumes) with occasional label inconsistency (`error_analysis.md` Cases 1 & 4). | Fine-tune / calibrate on real recruiter shortlist/interview outcomes with human-reviewed gold labels and keep MATCHMIND AI strictly as decision-support. |
-| 2 | **Length/Domain Calibration Shift & Moderate Overfitting** | `HistGradientBoosting` has a `0.2223` train–test F1 gap (`0.9525` vs `0.7302`), and concise 20–30 word profiles score lower on raw probability (`mean_pred = 39.66` vs `76.10` on Role Radar) despite strong rank correlation (`ρ = 0.4946`). | Pool section-level MiniLM embeddings rather than raw full-text PCA, strengthen tree regularization, and fit split-specific isotonic calibration. |
-| 3 | **Fast-Path Skill Extraction Coverage Outside Core Tech** | In `error_analysis.md` Case 6 (Electrical Engineering) and Case 3 (Accountant), `overall_skill_coverage` dropped to `0.00` because regex extraction uses our ~100-term tech alias table while ESCO's `13,886` non-tech skills are used mainly for normalization. | Index ESCO's full `skills_en.csv` and `occupationSkillRelations_en.csv` via spaCy `PhraseMatcher` / Aho-Corasick for fast multi-domain extraction across non-tech professions. |
+| 1 | **Proxy Training Labels & Small Unique Entity Pool** | Dataset 1 labels come from external annotation/heuristics (`8,000` rows from only `643` resumes and `351` JDs) with overlapping `Potential Fit` / `Good Fit` distributions (`error_analysis.md`). | Fine-tune / calibrate on real recruiter shortlist/interview outcomes with disjoint resumes AND disjoint JDs; keep Resume Engine strictly as decision-support. |
+| 2 | **Unseen-JD Generalization Drop & Length Calibration Shift** | Resume-grouped 5-fold CV reaches `0.7074` Macro F1 (`0.7500` experimental test with 100% seen JDs), whereas JD-grouped CV drops to `0.5305` ([`unseen_jd_generalization.md`](experiments/unseen_jd_generalization.md)), and short Role Radar profiles score conservatively (`mean_pred = 33.52` vs `76.10` gold, $\rho = 0.5822$). | Expand training corpus beyond `351` JDs, pool section-level MiniLM embeddings rather than raw full-text PCA, and rely on deterministic mandatory gating + `manual_review_required` abstention on unseen domains. |
+| 3 | **Input Format & Unstructured Prose Coverage** | While ESCO knowledge indexing (`2,859` terms) + Finance/Marketing/HR/Operations aliases + native `.docx` parsing were added, scanned/image-only PDFs (OCR) and legacy `.doc` files remain unsupported and soft requirements in long prose require manual review (`category="requirement"`, `UNKNOWN`). | Integrate lightweight OCR (Tesseract/PaddleOCR) for scanned PDFs and expand occupation-linked ESCO skill relations for non-technical prose. |

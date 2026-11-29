@@ -1,4 +1,4 @@
-# MATCHMIND AI — Exploratory Data Analysis & Statistical Findings
+# Resume Engine — Exploratory Data Analysis & Statistical Findings
 
 > **Scope:** All statistics below were computed strictly on the **leakage-free training split** (`data/processed/train.csv`, $n = 5,721$ pairs, $459$ unique resumes) to prevent peeking at the held-out test set.  
 > **Reproducibility:** Run `python scripts/run_eda.py` to regenerate all metrics (`reports/eda_summary.json`) and figures (`reports/figures/`).

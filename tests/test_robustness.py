@@ -1,5 +1,5 @@
 """
-MATCHMIND AI — Phase 11 Robustness & Adversarial Test Suite
+Resume Engine — Phase 11 Robustness & Adversarial Test Suite
 ===========================================================
 Covers all §10 & §3.3 robustness requirements:
   - Empty / malformed resume & JD, invalid PDF, very short & large documents

@@ -1,4 +1,4 @@
-# MATCHMIND AI — Error Analysis (Held-Out Test Split)
+# Resume Engine — Error Analysis (Held-Out Test Split)
 
 > Analyzed on leakage-free `test.csv` ($n = 1136$, total misclassifications = 260, accuracy = 77.11%).
 
