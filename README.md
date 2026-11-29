@@ -112,14 +112,12 @@ result = predict(
 
 Pre-trained inference artifacts (`models/best_model.joblib`, `models/feature_pipeline.joblib`, `models/semantic_projector.joblib`, and `models/esco_taxonomy_cache.joblib`) are tracked directly in Git, and `semantic_matcher.py` automatically downloads the quantized ONNX `all-MiniLM-L6-v2` files (`onnx/model.onnx` + `tokenizer.json`) on first run if `models/minilm_onnx/` is absent. **No manual dataset download, LLM API key, or retraining is required after cloning.**
 
-### Dependencies ([`requirements.txt`](requirements.txt))
+### Dependencies ([`requirements.txt`](requirements.txt) & [`requirements-train.txt`](requirements-train.txt))
 
-| Category | Packages | Role |
-|---|---|---|
-| **Core Data & ML** | `scikit-learn>=1.9.1`, `joblib>=1.3.0`, `numpy>=1.26.0`, `pandas>=2.2.0`, `scipy>=1.12.0` | Training, TF-IDF/PCA transforms, HistGradientBoosting & calibration (`scikit-learn 1.9.1` matches the frozen `.joblib` artifacts) |
-| **NLP & Document Parsing** | `spacy>=3.7.0` (`en_core_web_sm`), `PyMuPDF>=1.24.0`, `rapidfuzz>=3.6.0`, `regex>=2024.1.1` | PDF parsing (plus built-in OpenXML `.docx` parser), fuzzy skill normalization, sentence/timeline parsing |
-| **Semantic Embeddings** | `onnxruntime>=1.18.0`, `tokenizers>=0.19.0`, `huggingface_hub>=0.23.0`, `sentence-transformers>=2.5.0`, `torch>=2.2.0` | Fast ONNX MiniLM inference path (~0.4s cold start) with PyTorch fallback |
-| **UI, Explainability & Eval** | `streamlit>=1.31.0`, `pydantic>=2.6.0`, `shap>=0.45.0`, `matplotlib>=3.8.0`, `seaborn>=0.13.0`, `datasets>=2.18.0`, `tqdm>=4.66.0`, `python-dateutil>=2.8.0`, `pytest>=8.0.0`, `pytest-cov>=4.1.0` | Web dashboard, SHAP feature attribution, EDA plots, public dataset loading, and automated tests |
+| File | Category | Packages | Role |
+|---|---|---|---|
+| `requirements.txt` | **Core ML, Parsing & ONNX Runtime** *(Streamlit Cloud & Inference)* | `scikit-learn>=1.9.1`, `joblib>=1.3.0`, `numpy>=1.26.0`, `pandas>=2.2.0`, `scipy>=1.12.0`, `spacy>=3.7.0`, `PyMuPDF>=1.24.0`, `rapidfuzz>=3.6.0`, `regex>=2024.1.1`, `onnxruntime>=1.18.0`, `tokenizers>=0.19.0`, `huggingface_hub>=0.23.0`, `streamlit>=1.67.0`, `pydantic>=2.6.0`, `pytest>=8.0.0`, `tqdm>=4.66.0`, `python-dateutil>=2.8.0` | Inference (`predict()`), Streamlit UI, fast ONNX MiniLM embeddings (~0.4s cold start), and full 57-test verification within free cloud memory limits |
+| `requirements-train.txt` | **Full Training, EDA & SHAP** | `-r requirements.txt`, `sentence-transformers>=2.5.0`, `torch>=2.2.0`, `shap>=0.45.0`, `matplotlib>=3.8.0`, `seaborn>=0.13.0`, `datasets>=2.18.0`, `pytest-cov>=4.1.0` | Model retraining, PyTorch embedding fallback, SHAP plots, EDA visualization, and HuggingFace dataset downloads |
 
 *Tested runtime environment: Python `3.12.9`, Streamlit `1.67.0`, scikit-learn `1.9.1`, joblib `1.6.0`, ONNX Runtime `1.32.0`, spaCy `3.8.18`. Paid external APIs: **None**.*
 
@@ -134,6 +132,8 @@ python -m venv .venv
 
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+# Optional for model retraining / SHAP / EDA plots:
+# pip install -r requirements-train.txt
 python -m spacy download en_core_web_sm   # optional; falls back cleanly to spacy.blank("en") if omitted
 ```
 
@@ -144,17 +144,22 @@ streamlit run app/streamlit_app.py
 
 The UI ([`app/streamlit_app.py`](app/streamlit_app.py)) supports **Single candidate** evaluation (paste text or upload `.pdf`, `.docx`, `.txt`) and **Compare candidates** (multi-file upload + side-by-side comparison table), displaying `matching_score`, `suitability`, calibrated `class_probabilities`, matched/unmet/unverified skills, verbatim evidence table with `related_skill_found`, experience/qualification verification, explanations, improvement suggestions, and downloadable Markdown/JSON reports (`resume_engine_report_<name>.md`/`.json`).
 
-### Docker & Hugging Face Spaces Deployment (`sdk: docker`)
+### Free Cloud Deployment (Streamlit Community Cloud)
+[`requirements.txt`](requirements.txt) uses the ONNX Runtime MiniLM fast-path (excluding multi-GB `torch`/CUDA dependencies) so **Streamlit Community Cloud** deploys cleanly within free-tier RAM:
+1. Open [Deploy on Streamlit Community Cloud](https://share.streamlit.io/deploy?repository=Pranathi-Shetty%2Fresume_engine&branch=main&mainModule=app%2Fstreamlit_app.py) (`repository`: `Pranathi-Shetty/resume_engine`, `branch`: `main`, `mainModule`: `app/streamlit_app.py`).
+2. Under **Advanced settings**, ensure **Python `3.12`** is selected (matching the frozen `scikit-learn 1.9.1` `.joblib` artifacts), then click **Deploy**.
+
+### Docker & Hugging Face Spaces Deployment *(Optional Container / PRO Space)*
 ```bash
 # Run locally in Docker on port 7860 (uses CPU-only PyTorch + pre-cached MiniLM ONNX + en_core_web_sm)
 docker build -t resume-engine .
 docker run -p 7860:7860 resume-engine
 
-# Verify staged bundle cleanly without uploading, or deploy to your Hugging Face Space
+# Verify staged bundle cleanly without uploading, or deploy to a Hugging Face PRO / Org Docker Space
 python scripts/deploy_hf_space.py --dry-run
 python scripts/deploy_hf_space.py --repo-id <hf-username>/resume-engine
 ```
-[`scripts/deploy_hf_space.py`](scripts/deploy_hf_space.py) automatically stages only the 40 runtime files (`Dockerfile`, `.dockerignore`, `.streamlit/config.toml`, `requirements.txt`, `app/`, `src/`, runtime `models/*.joblib`, `LICENSE`) and prepends Hugging Face's `sdk: docker` YAML frontmatter solely to the Space's staged `README.md`.
+[`scripts/deploy_hf_space.py`](scripts/deploy_hf_space.py) automatically stages only the runtime files (`Dockerfile`, `.dockerignore`, `.streamlit/config.toml`, `requirements.txt`, `requirements-train.txt`, `app/`, `src/`, runtime `models/*.joblib`, `LICENSE`) and prepends Hugging Face's `sdk: docker` YAML frontmatter solely to the Space's staged `README.md`.
 
 ---
 
@@ -274,7 +279,8 @@ Complete evidence-grounded answers to all 6 assignment critical-thinking questio
 
 ### End-to-End Pipeline Reproduction
 ```bash
-# 0. Download public datasets into data/raw/ and data/external/esco/
+# 0. Install training/EDA dependencies and download public datasets
+pip install -r requirements-train.txt
 python scripts/download_datasets.py
 
 # 1. Audit 3 sources & build leakage-free StratifiedGroupKFold splits
@@ -305,7 +311,7 @@ All **57 automated tests** span 8 test suites covering data leakage, document pa
 <details>
 <summary><strong>Complete Repository File & Artifact Index</strong></summary>
 
-- **Application & Deployment:** [`app/streamlit_app.py`](app/streamlit_app.py), [`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore), [`.streamlit/config.toml`](.streamlit/config.toml), [`requirements.txt`](requirements.txt)
+- **Application & Deployment:** [`app/streamlit_app.py`](app/streamlit_app.py), [`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore), [`.streamlit/config.toml`](.streamlit/config.toml), [`requirements.txt`](requirements.txt), [`requirements-train.txt`](requirements-train.txt)
 - **Data & Parsing:** [`src/data/loader.py`](src/data/loader.py), [`src/data/preprocessing.py`](src/data/preprocessing.py), [`src/parsing/resume_parser.py`](src/parsing/resume_parser.py), [`src/parsing/job_parser.py`](src/parsing/job_parser.py)
 - **NLP & Feature Engineering:** [`src/nlp/skill_taxonomy.py`](src/nlp/skill_taxonomy.py), [`src/nlp/skill_extractor.py`](src/nlp/skill_extractor.py), [`src/nlp/semantic_matcher.py`](src/nlp/semantic_matcher.py), [`src/nlp/text_processor.py`](src/nlp/text_processor.py), [`src/features/feature_engineering.py`](src/features/feature_engineering.py)
 - **Models & Inference:** [`src/models/baseline.py`](src/models/baseline.py), [`src/models/projector.py`](src/models/projector.py), [`src/models/train.py`](src/models/train.py), [`src/models/evaluate.py`](src/models/evaluate.py), [`src/models/predict.py`](src/models/predict.py)

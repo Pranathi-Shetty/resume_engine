@@ -17,6 +17,7 @@ Optimization:
 from __future__ import annotations
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
@@ -44,18 +45,33 @@ class _OnnxMiniLMBackend:
             try:
                 from huggingface_hub import hf_hub_download
 
-                ONNX_DIR.mkdir(parents=True, exist_ok=True)
-                (ONNX_DIR / "onnx").mkdir(parents=True, exist_ok=True)
-                hf_hub_download(
-                    repo_id="sentence-transformers/all-MiniLM-L6-v2",
-                    filename="onnx/model.onnx",
-                    local_dir=str(ONNX_DIR),
-                )
-                hf_hub_download(
-                    repo_id="sentence-transformers/all-MiniLM-L6-v2",
-                    filename="tokenizer.json",
-                    local_dir=str(ONNX_DIR),
-                )
+                try:
+                    ONNX_DIR.mkdir(parents=True, exist_ok=True)
+                    (ONNX_DIR / "onnx").mkdir(parents=True, exist_ok=True)
+                    hf_hub_download(
+                        repo_id="sentence-transformers/all-MiniLM-L6-v2",
+                        filename="onnx/model.onnx",
+                        local_dir=str(ONNX_DIR),
+                    )
+                    hf_hub_download(
+                        repo_id="sentence-transformers/all-MiniLM-L6-v2",
+                        filename="tokenizer.json",
+                        local_dir=str(ONNX_DIR),
+                    )
+                except OSError:
+                    # Read-only container mount fallback: download into default Hugging Face cache
+                    onnx_file = Path(
+                        hf_hub_download(
+                            repo_id="sentence-transformers/all-MiniLM-L6-v2",
+                            filename="onnx/model.onnx",
+                        )
+                    )
+                    tok_file = Path(
+                        hf_hub_download(
+                            repo_id="sentence-transformers/all-MiniLM-L6-v2",
+                            filename="tokenizer.json",
+                        )
+                    )
             except Exception as exc:
                 raise FileNotFoundError(f"ONNX MiniLM artifacts not found and auto-download failed: {exc}") from exc
 

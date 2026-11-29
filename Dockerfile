@@ -20,13 +20,13 @@ RUN useradd -m -u 1000 user && \
 
 WORKDIR /app
 
-COPY requirements.txt /app/requirements.txt
+COPY requirements.txt requirements-train.txt /app/
 
 # Install CPU-only PyTorch first to avoid multi-GB CUDA wheels while keeping the full ML stack,
-# then install all project dependencies + spaCy model + ONNX MiniLM artifacts.
+# then install all runtime + training dependencies + spaCy model + ONNX MiniLM artifacts.
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir --prefer-binary "torch>=2.2.0" --index-url https://download.pytorch.org/whl/cpu && \
-    pip install --no-cache-dir --prefer-binary -r /app/requirements.txt && \
+    pip install --no-cache-dir --prefer-binary -r /app/requirements-train.txt && \
     python -m spacy download en_core_web_sm && \
     python -c "from huggingface_hub import hf_hub_download; hf_hub_download('sentence-transformers/all-MiniLM-L6-v2', 'onnx/model.onnx', local_dir='/app/models/minilm_onnx'); hf_hub_download('sentence-transformers/all-MiniLM-L6-v2', 'tokenizer.json', local_dir='/app/models/minilm_onnx')"
 

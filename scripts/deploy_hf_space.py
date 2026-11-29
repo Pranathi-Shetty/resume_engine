@@ -50,7 +50,7 @@ def _ignore_pycache(_dir: str, names: Iterable[str]) -> list[str]:
 
 def build_space_staging_dir(stage_dir: Path) -> None:
     """Populate `stage_dir` with only the files required for the HF Docker Space."""
-    for rel in ("Dockerfile", ".dockerignore", "requirements.txt", "LICENSE"):
+    for rel in ("Dockerfile", ".dockerignore", "requirements.txt", "requirements-train.txt", "LICENSE"):
         src = PROJECT_ROOT / rel
         if src.exists():
             shutil.copy2(src, stage_dir / rel)
