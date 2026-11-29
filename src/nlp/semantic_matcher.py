@@ -41,7 +41,23 @@ class _OnnxMiniLMBackend:
         onnx_file = ONNX_DIR / "onnx" / "model.onnx"
         tok_file = ONNX_DIR / "tokenizer.json"
         if not onnx_file.exists() or not tok_file.exists():
-            raise FileNotFoundError("ONNX MiniLM artifacts not found.")
+            try:
+                from huggingface_hub import hf_hub_download
+
+                ONNX_DIR.mkdir(parents=True, exist_ok=True)
+                (ONNX_DIR / "onnx").mkdir(parents=True, exist_ok=True)
+                hf_hub_download(
+                    repo_id="sentence-transformers/all-MiniLM-L6-v2",
+                    filename="onnx/model.onnx",
+                    local_dir=str(ONNX_DIR),
+                )
+                hf_hub_download(
+                    repo_id="sentence-transformers/all-MiniLM-L6-v2",
+                    filename="tokenizer.json",
+                    local_dir=str(ONNX_DIR),
+                )
+            except Exception as exc:
+                raise FileNotFoundError(f"ONNX MiniLM artifacts not found and auto-download failed: {exc}") from exc
 
         self.tokenizer = Tokenizer.from_file(str(tok_file))
         self.tokenizer.enable_truncation(max_length=256)
