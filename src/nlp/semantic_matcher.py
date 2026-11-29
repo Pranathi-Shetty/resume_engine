@@ -28,7 +28,10 @@ def _load_embedding_model():
     try:
         from sentence_transformers import SentenceTransformer
 
-        model = SentenceTransformer(MODEL_NAME)
+        try:
+            model = SentenceTransformer(MODEL_NAME, local_files_only=True)
+        except Exception:
+            model = SentenceTransformer(MODEL_NAME)
         logger.info(f"Loaded SentenceTransformer: {MODEL_NAME}")
         return model
     except Exception as exc:
