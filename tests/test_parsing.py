@@ -5,6 +5,9 @@ Validates PDF extraction (multi-page + failure modes), section segmentation,
 non-overlapping experience timeline math, and JD mandatory/preferred separation.
 """
 
+import io
+import zipfile
+
 import pymupdf
 import pytest
 
@@ -14,6 +17,21 @@ from src.parsing.resume_parser import (
     compute_merged_experience_years,
     parse_resume,
 )
+
+
+def _make_docx_bytes(paragraphs: list[str]) -> bytes:
+    body = "".join(
+        f"<w:p><w:r><w:t>{p}</w:t></w:r></w:p>" for p in paragraphs
+    )
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        f"<w:body>{body}</w:body></w:document>"
+    )
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("word/document.xml", xml)
+    return buf.getvalue()
 
 
 def _make_pdf_bytes(pages: list[str]) -> bytes:
@@ -95,3 +113,24 @@ def test_job_parser_separates_mandatory_and_preferred():
 def test_empty_job_description_raises():
     with pytest.raises(ValueError):
         parse_job_description("   \n  ")
+
+
+def test_docx_extraction_file_and_bytes(tmp_path):
+    docx_bytes = _make_docx_bytes([
+        "Summary",
+        "Senior Data Scientist with 4 years of experience.",
+        "Experience",
+        "Jan 2021 - Dec 2024: Built NLP pipelines with Python and scikit-learn.",
+        "Education",
+        "M.S. in Data Science",
+    ])
+    docx_path = tmp_path / "candidate.docx"
+    docx_path.write_bytes(docx_bytes)
+
+    parsed_file = parse_resume(docx_path, is_file=True)
+    assert "experience" in parsed_file.sections
+    assert "Master's" in parsed_file.degrees
+    assert parsed_file.total_experience_years == pytest.approx(4.0, abs=0.1)
+
+    parsed_bytes = parse_resume(docx_bytes, is_file=True)
+    assert parsed_bytes.clean_text == parsed_file.clean_text

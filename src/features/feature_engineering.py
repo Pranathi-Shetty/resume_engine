@@ -133,20 +133,21 @@ class FeatureEngineeringPipeline:
 
         valid_names = set(valid_res_skills.keys())
 
-        # Mandatory / Preferred / Overall coverage
-        if jd_mand_skills:
-            mand_cov = len(jd_mand_skills & valid_names) / len(jd_mand_skills)
-        else:
-            mand_cov = 1.0
-
-        if jd_pref_skills:
-            pref_cov = len(jd_pref_skills & valid_names) / len(jd_pref_skills)
-        else:
-            pref_cov = 1.0
-
+        # Mandatory / Preferred / Overall coverage (never inflate to 1.0 when JD skills are absent)
         if jd_all_skills:
             matched_all = jd_all_skills & valid_names
             overall_cov = len(matched_all) / len(jd_all_skills)
+
+            mand_cov = (
+                len(jd_mand_skills & valid_names) / len(jd_mand_skills)
+                if jd_mand_skills
+                else overall_cov
+            )
+            pref_cov = (
+                len(jd_pref_skills & valid_names) / len(jd_pref_skills)
+                if jd_pref_skills
+                else 0.0
+            )
 
             missing_all = jd_all_skills - valid_names
             related_hits = sum(
@@ -164,6 +165,8 @@ class FeatureEngineeringPipeline:
             prod_ratio = prod_hits / len(matched_all) if matched_all else 0.0
             neg_count = float(len(jd_all_skills & negated_res_skills))
         else:
+            mand_cov = 0.0
+            pref_cov = 0.0
             overall_cov = 0.0
             related_cov = 0.0
             prod_ratio = 0.0
@@ -374,4 +377,8 @@ def build_and_save_feature_sets(
 
 
 if __name__ == "__main__":
-    build_and_save_feature_sets()
+    # Import via canonical module path so joblib pickles `src.features.feature_engineering.FeatureEngineeringPipeline`
+    # instead of `__main__.FeatureEngineeringPipeline`.
+    from src.features.feature_engineering import build_and_save_feature_sets as _build_from_module
+
+    _build_from_module()

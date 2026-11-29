@@ -119,13 +119,15 @@ def _has_meaningful_alpha(text: str, min_words: int = 3) -> bool:
 def predict(
     resume: Union[str, Path, bytes],
     job_description: str,
+    filename: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Evaluate candidate suitability against a job description.
 
     Args:
-        resume: Plain-text resume string, Path to a `.pdf`/`.txt` file, or raw PDF bytes.
+        resume: Plain-text resume string, Path to a `.pdf`/`.docx`/`.txt` file, or raw file bytes.
         job_description: Plain-text job description.
+        filename: Optional original filename when `resume` is passed as raw bytes.
 
     Returns:
         JSON-serializable dictionary matching the MATCHMIND AI output contract.
@@ -137,12 +139,12 @@ def predict(
     is_file_input = isinstance(resume, (Path, bytes, bytearray)) or (
         isinstance(resume, str)
         and len(resume) < 512
-        and resume.lower().endswith((".pdf", ".txt"))
+        and resume.lower().endswith((".pdf", ".docx", ".txt"))
         and Path(resume).exists()
     )
 
     try:
-        parsed_res = parse_resume(resume, is_file=is_file_input)
+        parsed_res = parse_resume(resume, is_file=is_file_input, filename=filename)
     except (ResumeExtractionError, TypeError, ValueError) as exc:
         return _malformed_response(f"Resume parsing error: {exc}")
 

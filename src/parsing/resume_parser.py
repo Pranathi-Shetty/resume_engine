@@ -11,7 +11,10 @@ Extracts structured signals from PDF files (via PyMuPDF) or plain text:
 
 from __future__ import annotations
 
+import io
 import re
+import xml.etree.ElementTree as ET
+import zipfile
 from dataclasses import asdict, dataclass, field
 from datetime import date
 from pathlib import Path
@@ -166,9 +169,59 @@ def extract_text_from_pdf(source: Union[str, Path, bytes]) -> Tuple[str, int]:
         raise ResumeExtractionError(f"Failed to parse PDF: {exc}") from exc
 
 
+def extract_text_from_docx(source: Union[str, Path, bytes]) -> Tuple[str, int]:
+    """
+    Extract text from a `.docx` file path or raw bytes using OpenXML (`word/document.xml`).
+
+    Raises:
+        ResumeExtractionError: If file is missing, invalid, or contains no extractable text.
+    """
+    try:
+        if isinstance(source, (str, Path)):
+            path = Path(source)
+            if not path.exists():
+                raise ResumeExtractionError(f"DOCX file not found: {path}")
+            if path.suffix.lower() != ".docx":
+                raise ResumeExtractionError(f"Expected a .docx file, got '{path.suffix}'")
+            zf_ctx = zipfile.ZipFile(str(path), "r")
+        elif isinstance(source, (bytes, bytearray)):
+            if len(source) == 0:
+                raise ResumeExtractionError("Uploaded DOCX is empty (0 bytes).")
+            zf_ctx = zipfile.ZipFile(io.BytesIO(source), "r")
+        else:
+            raise TypeError(f"Unsupported DOCX source type: {type(source).__name__}")
+
+        with zf_ctx as zf:
+            if "word/document.xml" not in zf.namelist():
+                raise ResumeExtractionError("Invalid DOCX archive: missing word/document.xml.")
+            xml_bytes = zf.read("word/document.xml")
+
+        root = ET.fromstring(xml_bytes)
+        w_ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        paragraphs: List[str] = []
+        for para in root.iter(f"{w_ns}p"):
+            runs = [t.text for t in para.iter(f"{w_ns}t") if t.text]
+            line = "".join(runs).strip()
+            if line:
+                paragraphs.append(line)
+
+        full_text = "\n".join(paragraphs).strip()
+        if not full_text:
+            raise ResumeExtractionError("DOCX file contains no extractable text.")
+        return full_text, 1
+
+    except ResumeExtractionError:
+        raise
+    except zipfile.BadZipFile as exc:
+        raise ResumeExtractionError(f"Corrupted DOCX file: {exc}") from exc
+    except Exception as exc:
+        raise ResumeExtractionError(f"Failed to parse DOCX: {exc}") from exc
+
+
 def extract_text_from_file(source: Union[str, Path, bytes], filename: Optional[str] = None) -> Tuple[str, int]:
     """
-    Unified file-extraction dispatcher (PDF supported now; designed for future DOCX/OCR).
+    Unified file-extraction dispatcher supporting `.pdf`, `.docx`, and `.txt`
+    (from paths or raw bytes).
     """
     ext = ""
     if isinstance(source, (str, Path)):
@@ -176,14 +229,21 @@ def extract_text_from_file(source: Union[str, Path, bytes], filename: Optional[s
     elif filename:
         ext = Path(filename).suffix.lower()
 
+    # Auto-detect DOCX ZIP bytes when filename isn't provided
+    if not ext and isinstance(source, (bytes, bytearray)) and bytes(source[:4]) == b"PK\x03\x04":
+        ext = ".docx"
+
+    if ext == ".docx":
+        return extract_text_from_docx(source)
+    if ext == ".txt":
+        if isinstance(source, (bytes, bytearray)):
+            return bytes(source).decode("utf-8", errors="replace"), 1
+        return Path(source).read_text(encoding="utf-8", errors="replace"), 1
     if ext == ".pdf" or isinstance(source, (bytes, bytearray)):
         return extract_text_from_pdf(source)
-    if ext == ".txt":
-        text = Path(source).read_text(encoding="utf-8", errors="replace")
-        return text, 1
-    if ext in {".docx", ".doc"}:
-        raise ResumeExtractionError("DOCX parsing is not enabled yet; please upload a PDF or paste plain text.")
-    raise ResumeExtractionError(f"Unsupported file format '{ext or 'unknown'}'. Supported: .pdf, .txt")
+    if ext == ".doc":
+        raise ResumeExtractionError("Legacy binary .doc format is not supported; please save as .docx or .pdf.")
+    raise ResumeExtractionError(f"Unsupported file format '{ext or 'unknown'}'. Supported: .pdf, .docx, .txt")
 
 
 def segment_sections(clean_text: str) -> Dict[str, str]:

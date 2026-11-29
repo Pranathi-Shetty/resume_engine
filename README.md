@@ -73,16 +73,16 @@ Run via `python -m src.models.train` and `python -m src.models.evaluate` ([`repo
 
 | Model | Accuracy | Macro Prec | Macro Rec | **Macro F1** | Weighted F1 | ROC-AUC | PR-AUC | Brier ↓ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **HistGradientBoosting (Hybrid)** | **0.7403** | **0.7226** | **0.7512** | **0.7302** | **0.7421** | **0.8978** | **0.8137** | **0.3537** |
-| HistGB_EngineeredOnly *(ablation)* | 0.5933 | 0.5797 | 0.5924 | 0.5769 | 0.6032 | 0.7940 | 0.6418 | 0.4989 |
-| LogisticRegression *(Hybrid)* | 0.5088 | 0.5157 | 0.5327 | 0.5039 | 0.5139 | 0.7086 | 0.5344 | 0.6014 |
-| LinearSVM_Calibrated *(Hybrid)* | 0.5343 | 0.4959 | 0.4263 | 0.4151 | 0.4790 | 0.7063 | 0.5395 | 0.5587 |
+| **HistGradientBoosting (Hybrid)** | **0.7711** | **0.7616** | **0.7462** | **0.7500** | **0.7672** | **0.8969** | **0.8198** | **0.3441** |
+| HistGB_EngineeredOnly *(ablation)* | 0.6259 | 0.6064 | 0.6200 | 0.6064 | 0.6349 | 0.8226 | 0.6749 | 0.4688 |
+| LogisticRegression *(Hybrid)* | 0.5106 | 0.5183 | 0.5309 | 0.5039 | 0.5178 | 0.7086 | 0.5327 | 0.6010 |
+| LinearSVM_Calibrated *(Hybrid)* | 0.5396 | 0.5012 | 0.4263 | 0.4098 | 0.4770 | 0.7066 | 0.5363 | 0.5590 |
 | Baseline_TFIDF_Cosine | 0.4903 | 0.4125 | 0.3866 | 0.3649 | 0.4399 | 0.5831 | 0.4022 | 0.8149 |
 
 ### External Cross-Domain Validation (Role Radar `gold_labels.json`, 106 pairs)
-- **Spearman rank correlation vs. gold composite score:** $\rho = 0.4946$ ($p = 7.08 \times 10^{-8}$)
-- **Pearson correlation vs. gold composite score:** $r = 0.4977$
-- **Skill coverage vs. gold skills score:** $\rho = 0.5624$
+- **Spearman rank correlation vs. gold composite score:** $\rho = 0.5822$ ($p = 5.93 \times 10^{-11}$)
+- **Pearson correlation vs. gold composite score:** $r = 0.6073$
+- **Skill coverage vs. gold skills score:** $\rho = 0.5769$
 
 ### Error Analysis & Robustness
 - **6-Case Error Analysis:** [`reports/error_analysis.md`](reports/error_analysis.md)
@@ -93,7 +93,7 @@ Run via `python -m src.models.train` and `python -m src.models.evaluate` ([`repo
 
 ## Prediction Interface & Scoring Methodology
 
-`predict(resume, job_description)` in [`src/models/predict.py`](src/models/predict.py) works independently of Streamlit and accepts plain text, file paths (`.pdf`/`.txt`), or raw PDF bytes:
+`predict(resume, job_description)` in [`src/models/predict.py`](src/models/predict.py) works independently of Streamlit and accepts plain text, file paths (`.pdf`/`.docx`/`.txt`), or raw PDF/DOCX bytes:
 
 ```python
 from src.models.predict import predict
@@ -149,7 +149,7 @@ python scripts/run_perturbation_study.py
 ```bash
 pytest tests/ -v
 ```
-All **43/43 tests** pass across `test_app.py`, `test_data.py`, `test_features.py`, `test_parsing.py`, `test_prediction.py`, `test_robustness.py`, and `test_skills.py` + `test_uncertainty.py`.
+All **47/47 tests** pass across `test_app.py`, `test_data.py`, `test_features.py`, `test_parsing.py`, `test_prediction.py`, `test_robustness.py`, and `test_skills.py` + `test_uncertainty.py`.
 
 ### 4. Launch the Streamlit Application
 ```bash
@@ -160,9 +160,9 @@ streamlit run app/streamlit_app.py
 
 ## Known Limitations & Future Improvements
 
-1. **Proxy Labels:** Training labels from Dataset 1 are proxy suitability labels rather than real hiring outcomes; calibrate against verified recruiter shortlist feedback in production.
-2. **Length Calibration Shift & Tree Overfitting:** Concise 20–40 word profiles score lower on raw probability (`mean_pred = 39.66` vs `76.10` on Role Radar) despite strong rank correlation ($\rho = 0.4946$), and `HistGradientBoosting` exhibits a `0.2223` train–test F1 gap (`0.9525` vs `0.7302`). Future work: pool section-level MiniLM embeddings, increase tree regularization, and apply isotonic calibration.
-3. **Non-Tech Skill Extraction Breadth:** Regex extraction uses ~100 curated tech aliases while ESCO's `13,886` skills handle normalization. Future work: index ESCO's full `skills_en.csv` via `PhraseMatcher` / Aho-Corasick for broad non-tech coverage, plus add DOCX & OCR support via the existing `extract_text_from_file()` dispatcher.
+1. **Proxy Labels:** Training labels from Dataset 1 are proxy suitability labels (`643` unique resumes) rather than real hiring outcomes; calibrate against verified recruiter shortlist feedback in production.
+2. **Length Calibration Shift & Residual Overfitting:** Concise 20–40 word Role Radar profiles score lower on raw score (`mean_pred = 33.52` vs `76.10` gold) despite strong rank correlation ($\rho = 0.5822, p = 5.93 \times 10^{-11}$). Regularization + sigmoid calibration reduced the `HistGradientBoosting` train–test F1 gap from `0.2223` to **`0.1864`** (`0.9364` vs `0.7500`); larger unique-resume training pools and section-level MiniLM pooling would narrow it further.
+3. **Scanned PDFs / Legacy `.doc`:** Multi-domain ESCO knowledge extraction (`2,859` terms + expanded aliases) and native `.docx` parsing are now enabled, while image-only/scanned PDFs still require OCR (Tesseract/PaddleOCR) and legacy binary `.doc` files are rejected cleanly.
 
 ---
 

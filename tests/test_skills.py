@@ -88,3 +88,24 @@ def test_semantic_matcher_ranks_relevant_sentence():
     ranked = matcher.rank_evidence_sentences("Model deployment experience", sents, top_k=1, min_score=0.1)
     assert len(ranked) == 1
     assert "FastAPI" in ranked[0][0]
+
+
+def test_multidomain_non_tech_esco_extraction():
+    acct_text = (
+        "Senior Tax Accountant with accounting expertise in GAAP, IFRS, general ledger reconciliation, "
+        "accounts payable, and financial reporting."
+    )
+    acct_skills = extract_skills_from_text(acct_text, enable_fuzzy=False)
+    assert "GAAP" in acct_skills
+    assert "Financial Reporting" in acct_skills
+    assert "General Ledger" in acct_skills
+    assert "Accounts Payable" in acct_skills
+    assert "accounting" in {k.lower() for k in acct_skills}
+
+    elec_text = (
+        "Electrical Engineer specializing in power electronics, control systems, MATLAB, and SolidWorks."
+    )
+    elec_skills = extract_skills_from_text(elec_text, enable_fuzzy=False)
+    assert "Power Electronics" in elec_skills
+    assert "MATLAB" in elec_skills
+    assert "control systems" in {k.lower() for k in elec_skills}

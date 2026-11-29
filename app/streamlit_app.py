@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import pandas as pd
 import streamlit as st
@@ -254,13 +254,13 @@ if mode == "Single candidate":
         st.subheader("1. Candidate resume")
         input_type = st.segmented_control(
             "Resume input format",
-            options=["Paste text", "Upload PDF / TXT"],
+            options=["Paste text", "Upload PDF / DOCX / TXT"],
             default="Paste text",
         )
         uploaded_file = None
         resume_text = ""
-        if input_type == "Upload PDF / TXT":
-            uploaded_file = st.file_uploader("Upload resume (.pdf or .txt)", type=["pdf", "txt"])
+        if input_type == "Upload PDF / DOCX / TXT":
+            uploaded_file = st.file_uploader("Upload resume (.pdf, .docx, or .txt)", type=["pdf", "docx", "txt"])
             candidate_label = uploaded_file.name if uploaded_file else "Uploaded Candidate"
         else:
             resume_text = st.text_area(
@@ -282,9 +282,10 @@ if mode == "Single candidate":
 
     if st.button("Analyze candidate suitability", type="primary", width="stretch", icon=":material/analytics:"):
         resume_payload: Any = uploaded_file.read() if uploaded_file is not None else resume_text
+        resume_fname: Optional[str] = uploaded_file.name if uploaded_file is not None else None
         with st.spinner("Loading models, verifying requirements, and scoring..."):
             warmup_engine()
-            st.session_state.single_result = (candidate_label, predict(resume_payload, jd_text))
+            st.session_state.single_result = (candidate_label, predict(resume_payload, jd_text, filename=resume_fname))
 
     if st.session_state.single_result is not None:
         st.divider()
@@ -306,8 +307,8 @@ else:
     )
 
     uploaded_files = st.file_uploader(
-        "Upload candidate resumes (.pdf or .txt)",
-        type=["pdf", "txt"],
+        "Upload candidate resumes (.pdf, .docx, or .txt)",
+        type=["pdf", "docx", "txt"],
         accept_multiple_files=True,
     )
 
@@ -318,12 +319,12 @@ else:
         pasted_3 = tc3.text_area("Candidate C", height=140, key="cand_c")
 
     if st.button("Compare all candidates", type="primary", width="stretch", icon=":material/compare:"):
-        candidates: List[tuple[str, Any]] = []
+        candidates: List[tuple[str, Any, Optional[str]]] = []
         for uf in uploaded_files or []:
-            candidates.append((uf.name, uf.read()))
+            candidates.append((uf.name, uf.read(), uf.name))
         for label, txt in [("Candidate A", pasted_1), ("Candidate B", pasted_2), ("Candidate C", pasted_3)]:
             if txt and txt.strip():
-                candidates.append((label, txt))
+                candidates.append((label, txt, None))
 
         if not candidates:
             st.warning("Upload at least one file or paste resume text for comparison.")
@@ -331,8 +332,8 @@ else:
             results = []
             with st.spinner(f"Evaluating {len(candidates)} candidate(s) consistently..."):
                 warmup_engine()
-                for c_name, payload in candidates:
-                    results.append((c_name, predict(payload, comp_jd)))
+                for c_name, payload, fname in candidates:
+                    results.append((c_name, predict(payload, comp_jd, filename=fname)))
             st.session_state.comparison_results = results
 
     if st.session_state.comparison_results:

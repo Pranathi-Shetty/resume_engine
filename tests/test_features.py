@@ -74,3 +74,21 @@ def test_negation_and_stuffing_captured_in_features():
     assert feats.loc[0, "negated_jd_skill_count"] == 1.0
     assert feats.loc[0, "keyword_stuffing_flag"] == 1.0
     assert feats.loc[0, "exp_known_flag"] == 0.0
+
+
+def test_empty_jd_skills_do_not_inflate_coverage():
+    train_df = _sample_train_df()
+    pipe = FeatureEngineeringPipeline(use_embeddings=False).fit(train_df)
+
+    test_df = pd.DataFrame(
+        [
+            {
+                "resume_text": "Retail store helper with general customer service duties.",
+                "job_description_text": "Looking for motivated individual with strong attitude.",
+            }
+        ]
+    )
+    feats = pipe.transform(test_df)
+    if feats.loc[0, "jd_total_skills"] == 0.0:
+        assert feats.loc[0, "mandatory_skill_coverage"] == 0.0
+        assert feats.loc[0, "preferred_skill_coverage"] == 0.0

@@ -10,7 +10,9 @@ Validates the standalone `predict(resume, job_description)` contract:
 """
 
 import ast
+import io
 import json
+import zipfile
 from pathlib import Path
 
 import pymupdf
@@ -97,6 +99,23 @@ def test_predict_handles_malformed_inputs_gracefully():
         assert res["suitability"] == "Unknown"
         assert res["manual_review_required"] is True
         assert res["matching_score"] == 0.0
+
+
+def test_predict_accepts_docx_bytes():
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        "<w:body><w:p><w:r><w:t>Experience</w:t></w:r></w:p>"
+        "<w:p><w:r><w:t>Jan 2021 - Dec 2024: Backend Developer using Python and FastAPI.</w:t></w:r></w:p>"
+        "</w:body></w:document>"
+    )
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("word/document.xml", xml)
+
+    res = predict(buf.getvalue(), "Python Backend Engineer. Mandatory: Python, FastAPI.", filename="resume.docx")
+    assert "Python" in res["matched_skills"]
+    assert res["suitability"] != "Unknown"
 
     bad_jd_res = predict("Experienced Python Engineer with 5 years experience.", "   ")
     assert bad_jd_res["suitability"] == "Unknown"

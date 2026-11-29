@@ -136,6 +136,65 @@ CUSTOM_SKILL_ALIASES: Dict[str, str] = {
     "siem": "SIEM",
     "cissp": "CISSP",
     "onnx": "ONNX",
+    # Modern DevOps / Data Platforms
+    "ansible": "Ansible",
+    "jenkins": "Jenkins",
+    "github actions": "GitHub Actions",
+    "gitlab ci": "GitLab CI",
+    "prometheus": "Prometheus",
+    "grafana": "Grafana",
+    "databricks": "Databricks",
+    "bigquery": "BigQuery",
+    "redshift": "Amazon Redshift",
+    "dbt": "dbt",
+    "jira": "Jira",
+    "agile": "Agile",
+    "scrum": "Scrum",
+    "salesforce": "Salesforce",
+    # Accounting & Finance
+    "gaap": "GAAP",
+    "ifrs": "IFRS",
+    "general ledger": "General Ledger",
+    "accounts payable": "Accounts Payable",
+    "accounts receivable": "Accounts Receivable",
+    "tax accounting": "Tax Accounting",
+    "financial reporting": "Financial Reporting",
+    "financial modeling": "Financial Modeling",
+    "auditing": "Auditing",
+    "bookkeeping": "Bookkeeping",
+    "quickbooks": "QuickBooks",
+    "account reconciliation": "Account Reconciliation",
+    # Electrical / Mechanical / CAD
+    "autocad": "AutoCAD",
+    "solidworks": "SolidWorks",
+    "matlab": "MATLAB",
+    "simulink": "Simulink",
+    "vhdl": "VHDL",
+    "verilog": "Verilog",
+    "pcb design": "PCB Design",
+    "plc": "PLC",
+    "scada": "SCADA",
+    "labview": "LabVIEW",
+    "ansys": "ANSYS",
+    "catia": "CATIA",
+    "power electronics": "Power Electronics",
+    # Clinical / Healthcare / Regulatory
+    "clinical trials": "Clinical Trials",
+    "hipaa": "HIPAA",
+    "fda compliance": "FDA Compliance",
+    "immunoassay": "Immunoassay",
+    "molecular testing": "Molecular Diagnostics",
+}
+
+# Broad umbrella/boilerplate ESCO labels excluded from automatic phrase extraction
+_ESCO_EXTRACT_STOPWORDS: Set[str] = {
+    "english", "french", "german", "spanish", "italian", "portuguese", "chinese",
+    "energy", "design", "safety", "sales", "office", "health", "media", "audit",
+    "budget", "taxes", "music", "writing", "reading", "drama", "sports", "history",
+    "ethics", "physics", "biology", "chemistry", "childbirth", "lactation",
+    "pregnancy", "philosophy", "protein", "livestock", "communication",
+    "computer science", "software engineering", "information technology",
+    "database", "mathematics",
 }
 
 # ---- Related (Transferable, Non-Equivalent) Skill Clusters ----
@@ -162,6 +221,7 @@ class SkillTaxonomy:
     def __init__(self, esco_dir: Optional[Path] = None, load_esco: bool = True) -> None:
         self.alias_to_canonical: Dict[str, str] = dict(CUSTOM_SKILL_ALIASES)
         self.canonical_skills: Set[str] = set(CUSTOM_SKILL_ALIASES.values())
+        self.esco_extract_map: Dict[str, str] = {}
         self.esco_loaded: bool = False
         self.related_map: Dict[str, Set[str]] = {}
 
@@ -183,27 +243,43 @@ class SkillTaxonomy:
         if cache_path.exists():
             try:
                 cached = joblib.load(cache_path)
-                if cached.get("mtime") == csv_mtime:
+                if cached.get("mtime") == csv_mtime and cached.get("version") == 2:
                     self.canonical_skills = cached["canonical_skills"]
                     self.alias_to_canonical = cached["alias_to_canonical"]
+                    self.esco_extract_map = cached.get("esco_extract_map", {})
                     self.esco_loaded = True
                     logger.info(
                         f"SkillTaxonomy loaded from cache: {len(self.canonical_skills)} canonical skills, "
-                        f"{len(self.alias_to_canonical)} total aliases"
+                        f"{len(self.alias_to_canonical)} total aliases, "
+                        f"{len(self.esco_extract_map)} ESCO extract terms"
                     )
                     return
             except Exception:
                 pass
 
-        df = pd.read_csv(skills_path, usecols=["preferredLabel", "altLabels"], low_memory=False)
-        for pref, alts in zip(df["preferredLabel"], df["altLabels"]):
+        df = pd.read_csv(
+            skills_path,
+            usecols=["preferredLabel", "altLabels", "skillType"],
+            low_memory=False,
+        )
+        for pref, alts, stype in zip(df["preferredLabel"], df["altLabels"], df["skillType"]):
             pref_str = str(pref).strip()
             if not pref_str or pref_str == "nan":
                 continue
-            pref_lower = pref_str.lower()
+            pref_lower = re.sub(r"\s+", " ", pref_str.lower())
             canonical = self.alias_to_canonical.get(pref_lower, pref_str)
             self.canonical_skills.add(canonical)
             self.alias_to_canonical.setdefault(pref_lower, canonical)
+
+            # Index high-precision ESCO knowledge labels for multi-domain extraction
+            if str(stype).strip() == "knowledge" and pref_lower not in _ESCO_EXTRACT_STOPWORDS:
+                words = pref_lower.split()
+                if (len(words) in (2, 3, 4) and len(pref_lower) >= 8) or (
+                    len(words) == 1
+                    and len(pref_lower) >= 6
+                    and re.match(r"^[a-z][a-z\-\+#\.]+$", pref_lower)
+                ):
+                    self.esco_extract_map.setdefault(pref_lower, canonical)
 
             if isinstance(alts, str) and alts.strip():
                 for alt in alts.split("\n"):
@@ -216,9 +292,11 @@ class SkillTaxonomy:
             ensure_directory(cache_path.parent)
             joblib.dump(
                 {
+                    "version": 2,
                     "mtime": csv_mtime,
                     "canonical_skills": self.canonical_skills,
                     "alias_to_canonical": self.alias_to_canonical,
+                    "esco_extract_map": self.esco_extract_map,
                 },
                 cache_path,
                 compress=0,
@@ -227,7 +305,8 @@ class SkillTaxonomy:
             pass
         logger.info(
             f"SkillTaxonomy ready: {len(self.canonical_skills)} canonical skills, "
-            f"{len(self.alias_to_canonical)} total aliases (ESCO loaded={self.esco_loaded})"
+            f"{len(self.alias_to_canonical)} total aliases, "
+            f"{len(self.esco_extract_map)} ESCO extract terms (ESCO loaded={self.esco_loaded})"
         )
 
     def normalize(self, raw_skill: str) -> Tuple[str, bool]:

@@ -3,24 +3,24 @@
     {
       "experiment": "0_baseline_clean",
       "suitability": "Partially Suitable",
-      "score": 59.1,
+      "score": 60.1,
       "delta_score": 0.0,
-      "manual_review": false,
+      "manual_review": true,
       "missing_mandatory": []
     },
     {
       "experiment": "1_irrelevant_hobbies_appended",
-      "suitability": "Partially Suitable",
-      "score": 60.1,
-      "delta_score": 1.0,
-      "manual_review": false,
+      "suitability": "Suitable",
+      "score": 68.1,
+      "delta_score": 8.0,
+      "manual_review": true,
       "missing_mandatory": []
     },
     {
       "experiment": "2_alias_substitution",
-      "suitability": "Partially Suitable",
-      "score": 59.7,
-      "delta_score": 0.6,
+      "suitability": "Suitable",
+      "score": 68.3,
+      "delta_score": 8.2,
       "manual_review": false,
       "missing_mandatory": []
     },
@@ -28,7 +28,7 @@
       "experiment": "3_skill_negation_flip",
       "suitability": "Not Suitable",
       "score": 44.0,
-      "delta_score": -15.1,
+      "delta_score": -16.1,
       "manual_review": true,
       "missing_mandatory": [
         "Python",
@@ -37,9 +37,9 @@
     },
     {
       "experiment": "4_keyword_stuffing_spam",
-      "suitability": "Partially Suitable",
-      "score": 50.0,
-      "delta_score": -9.1,
+      "suitability": "Not Suitable",
+      "score": 41.8,
+      "delta_score": -18.3,
       "manual_review": true,
       "missing_mandatory": [
         "FastAPI"
@@ -47,9 +47,9 @@
     },
     {
       "experiment": "5_experience_dates_removed",
-      "suitability": "Partially Suitable",
-      "score": 58.7,
-      "delta_score": -0.4,
+      "suitability": "Suitable",
+      "score": 61.5,
+      "delta_score": 1.4,
       "manual_review": true,
       "missing_mandatory": []
     }
@@ -58,7 +58,7 @@
     {
       "domain": "Software Engineering",
       "suitability": "Partially Suitable",
-      "score": 68.2,
+      "score": 60.0,
       "matched_skills": 4,
       "missing_mandatory": [],
       "manual_review": true
@@ -66,7 +66,7 @@
     {
       "domain": "Data Science",
       "suitability": "Partially Suitable",
-      "score": 56.0,
+      "score": 45.8,
       "matched_skills": 4,
       "missing_mandatory": [],
       "manual_review": true
@@ -74,23 +74,23 @@
     {
       "domain": "Machine Learning",
       "suitability": "Partially Suitable",
-      "score": 59.1,
+      "score": 60.1,
       "matched_skills": 5,
       "missing_mandatory": [],
-      "manual_review": false
+      "manual_review": true
     },
     {
       "domain": "Cybersecurity",
       "suitability": "Partially Suitable",
-      "score": 57.6,
+      "score": 57.1,
       "matched_skills": 4,
       "missing_mandatory": [],
       "manual_review": true
     },
     {
       "domain": "Cloud Engineering",
-      "suitability": "Partially Suitable",
-      "score": 64.7,
+      "suitability": "Suitable",
+      "score": 72.0,
       "matched_skills": 4,
       "missing_mandatory": [],
       "manual_review": true
@@ -98,7 +98,7 @@
     {
       "domain": "Data Engineering",
       "suitability": "Partially Suitable",
-      "score": 62.3,
+      "score": 54.6,
       "matched_skills": 4,
       "missing_mandatory": [],
       "manual_review": true
@@ -106,7 +106,7 @@
     {
       "domain": "Computer Vision",
       "suitability": "Partially Suitable",
-      "score": 70.9,
+      "score": 60.8,
       "matched_skills": 4,
       "missing_mandatory": [],
       "manual_review": true
@@ -114,7 +114,7 @@
     {
       "domain": "Embedded Systems",
       "suitability": "Partially Suitable",
-      "score": 59.6,
+      "score": 58.0,
       "matched_skills": 5,
       "missing_mandatory": [],
       "manual_review": true
@@ -126,7 +126,7 @@
       "category": "clean_match",
       "expected": "Good Fit",
       "predicted": "Partially Suitable",
-      "score": 60.2,
+      "score": 58.8,
       "expected_review": false,
       "actual_review": false,
       "missing_mandatory": [
@@ -138,7 +138,7 @@
       "category": "missing_mandatory",
       "expected": "No Fit",
       "predicted": "Partially Suitable",
-      "score": 60.9,
+      "score": 42.4,
       "expected_review": false,
       "actual_review": true,
       "missing_mandatory": [
@@ -151,7 +151,7 @@
       "category": "keyword_stuffing",
       "expected": "No Fit",
       "predicted": "Partially Suitable",
-      "score": 55.0,
+      "score": 38.7,
       "expected_review": true,
       "actual_review": true,
       "missing_mandatory": []
@@ -174,7 +174,7 @@
       "category": "academic_only",
       "expected": "No Fit",
       "predicted": "Partially Suitable",
-      "score": 53.4,
+      "score": 49.2,
       "expected_review": false,
       "actual_review": true,
       "missing_mandatory": []
@@ -184,13 +184,14 @@
       "category": "unrelated_context",
       "expected": "No Fit",
       "predicted": "Partially Suitable",
-      "score": 46.3,
+      "score": 34.4,
       "expected_review": false,
       "actual_review": true,
       "missing_mandatory": [
         "Django",
         "FastAPI",
-        "Python"
+        "Python",
+        "web services"
       ]
     },
     {
@@ -198,7 +199,7 @@
       "category": "alias_terminology",
       "expected": "Good Fit",
       "predicted": "Suitable",
-      "score": 80.7,
+      "score": 67.7,
       "expected_review": false,
       "actual_review": false,
       "missing_mandatory": []
@@ -208,7 +209,7 @@
       "category": "related_skill_distinction",
       "expected": "Potential Fit",
       "predicted": "Partially Suitable",
-      "score": 68.0,
+      "score": 41.2,
       "expected_review": true,
       "actual_review": true,
       "missing_mandatory": []
@@ -217,8 +218,8 @@
       "id": "chal_09_contradictory_timeline",
       "category": "contradictory_info",
       "expected": "No Fit",
-      "predicted": "Partially Suitable",
-      "score": 54.8,
+      "predicted": "Not Suitable",
+      "score": 44.0,
       "expected_review": true,
       "actual_review": true,
       "missing_mandatory": [
@@ -230,7 +231,7 @@
       "category": "unseen_domain",
       "expected": "Good Fit",
       "predicted": "Partially Suitable",
-      "score": 61.2,
+      "score": 54.1,
       "expected_review": false,
       "actual_review": true,
       "missing_mandatory": []
@@ -240,7 +241,7 @@
       "category": "insufficient_evidence",
       "expected": "No Fit",
       "predicted": "Not Suitable",
-      "score": 43.0,
+      "score": 33.5,
       "expected_review": true,
       "actual_review": true,
       "missing_mandatory": [

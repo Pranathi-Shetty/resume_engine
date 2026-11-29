@@ -33,6 +33,7 @@ import numpy as np
 import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.frozen import FrozenEstimator
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score
 from sklearn.model_selection import StratifiedGroupKFold
@@ -214,19 +215,18 @@ def train_all_models(
     trained_models["LinearSVM_Calibrated"] = svm_model
     logger.info(f"LinearSVM_Calibrated best C={best_svm_c} | CV Macro F1={best_svm_cv:.4f}")
 
-    # 5. Model 3 — HistGradientBoostingClassifier (Hybrid) & Engineered-only Ablation
-    best_hgb_params: Dict[str, Any] = {"max_depth": 4, "learning_rate": 0.05, "max_iter": 150}
+    # 5. Model 3 — HistGradientBoostingClassifier (Hybrid, regularized to curb overfitting) & Engineered-only Ablation
+    hgb_grid = [
+        {"max_depth": 4, "learning_rate": 0.05, "max_iter": 160, "min_samples_leaf": 35, "l2_regularization": 3.0, "max_features": 0.75},
+        {"max_depth": 5, "learning_rate": 0.05, "max_iter": 160, "min_samples_leaf": 30, "l2_regularization": 3.0, "max_features": 0.75},
+        {"max_depth": 5, "learning_rate": 0.05, "max_iter": 180, "min_samples_leaf": 40, "l2_regularization": 5.0, "max_features": 0.70},
+        {"max_depth": 4, "learning_rate": 0.06, "max_iter": 220, "min_samples_leaf": 30, "l2_regularization": 5.0, "max_features": 0.75},
+    ]
+    best_hgb_params: Dict[str, Any] = dict(hgb_grid[1])
     best_hgb_cv = -1.0
-    for depth, lr, max_iter in [(4, 0.05, 150), (4, 0.1, 150), (6, 0.05, 150), (6, 0.08, 200)]:
+    for params in hgb_grid:
         cv_score = _cv_macro_f1(
-            lambda d=depth, l=lr, mi=max_iter: HistGradientBoostingClassifier(
-                max_depth=d,
-                learning_rate=l,
-                max_iter=mi,
-                min_samples_leaf=25,
-                l2_regularization=1.0,
-                random_state=42,
-            ),
+            lambda p=params: HistGradientBoostingClassifier(**p, random_state=42),
             X_train,
             y_train,
             groups_train,
@@ -235,18 +235,24 @@ def train_all_models(
         )
         experiment_log.append({
             "model": "HistGradientBoosting",
-            "params": f"depth={depth},lr={lr},iter={max_iter}",
+            "params": (
+                f"depth={params['max_depth']},lr={params['learning_rate']},"
+                f"iter={params['max_iter']},leaf={params['min_samples_leaf']},"
+                f"l2={params['l2_regularization']},mf={params['max_features']}"
+            ),
             "cv_macro_f1": round(cv_score, 4),
         })
+        logger.info(
+            f"  HGB CV depth={params['max_depth']} leaf={params['min_samples_leaf']} "
+            f"l2={params['l2_regularization']} -> CV Macro F1={cv_score:.4f}"
+        )
         if cv_score > best_hgb_cv:
             best_hgb_cv = cv_score
-            best_hgb_params = {"max_depth": depth, "learning_rate": lr, "max_iter": max_iter}
+            best_hgb_params = dict(params)
 
     sw_train = compute_sample_weight("balanced", y_train)
     hgb_model = HistGradientBoostingClassifier(
         **best_hgb_params,
-        min_samples_leaf=25,
-        l2_regularization=1.0,
         random_state=42,
     ).fit(X_train, y_train, sample_weight=sw_train)
     trained_models["HistGradientBoosting"] = hgb_model
@@ -255,22 +261,27 @@ def train_all_models(
     # Ablation: HistGradientBoosting on 18 engineered features ONLY (without semantic PCA)
     hgb_eng_only = HistGradientBoostingClassifier(
         **best_hgb_params,
-        min_samples_leaf=25,
-        l2_regularization=1.0,
         random_state=42,
     ).fit(X_train_eng, y_train, sample_weight=sw_train)
     trained_models["HistGB_EngineeredOnly"] = hgb_eng_only
 
-    # 6. Select best model on validation Macro F1
+    # 6. Select best model on uncalibrated validation Macro F1
     val_scores: Dict[str, float] = {}
     for name, mdl in trained_models.items():
         Xv = X_val_eng if name == "HistGB_EngineeredOnly" else X_val
         val_preds = mdl.predict(Xv)
         val_scores[name] = round(float(f1_score(y_val, val_preds, average="macro", zero_division=0)), 4)
 
-    # Pick best full hybrid model (or overall best)
+    # Pick best full hybrid model
     best_name = max(["LogisticRegression", "LinearSVM_Calibrated", "HistGradientBoosting"], key=lambda k: val_scores[k])
     best_model = trained_models[best_name]
+
+    # Post-hoc Platt/Sigmoid probability calibration on validation split for HistGradientBoosting
+    if best_name == "HistGradientBoosting":
+        calibrated_hgb = CalibratedClassifierCV(FrozenEstimator(hgb_model), method="sigmoid").fit(X_val, y_val)
+        trained_models["HistGradientBoosting"] = calibrated_hgb
+        best_model = calibrated_hgb
+        logger.info("Applied post-hoc sigmoid probability calibration on validation split for HistGradientBoosting.")
 
     # Save artifacts
     bundle = {
