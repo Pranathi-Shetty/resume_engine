@@ -17,7 +17,7 @@ Critical Safeguard (§5.5):
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List, Set
+from typing import Dict, List, Optional, Set
 
 from src.intelligence.evidence_engine import (
     EvidenceItem,
