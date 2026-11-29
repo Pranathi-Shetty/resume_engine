@@ -1,0 +1,90 @@
+"""
+MATCHMIND AI — Phase 9 Prediction API Tests
+===========================================
+Validates the standalone `predict(resume, job_description)` contract:
+  - JSON serializability & required schema keys
+  - Deterministic repeatability
+  - PDF bytes/file input support
+  - Malformed / empty input graceful handling
+  - Independence from Streamlit
+"""
+
+import json
+import sys
+
+import pymupdf
+
+from src.models.predict import predict
+
+REQUIRED_KEYS = {
+    "matching_score",
+    "suitability",
+    "matched_skills",
+    "missing_mandatory_requirements",
+    "unverified_skills",
+    "requirement_assessment",
+    "experience_assessment",
+    "qualification_assessment",
+    "evidence",
+    "confidence_assessment",
+    "explanation",
+    "improvement_recommendations",
+    "manual_review_required",
+}
+
+
+def test_predict_contract_and_json_serializable():
+    resume = (
+        "Summary\nSenior ML Engineer with 5 years of production experience.\n"
+        "Experience\nJan 2020 - Dec 2024: Built NLP models using Python, scikit-learn, and FastAPI on AWS.\n"
+        "Education\nM.S. in Computer Science"
+    )
+    jd = (
+        "Machine Learning Engineer\n"
+        "Mandatory: Must have 3+ years experience in Python, scikit-learn, and FastAPI. Bachelor's degree required.\n"
+        "Preferred: AWS is an advantage."
+    )
+    res = predict(resume, jd)
+    assert REQUIRED_KEYS.issubset(set(res.keys()))
+    assert isinstance(res["matching_score"], float)
+    assert 0.0 <= res["matching_score"] <= 100.0
+    assert res["suitability"] in {"Suitable", "Partially Suitable", "Not Suitable", "Unknown"}
+    assert "Python" in res["matched_skills"]
+    assert res["missing_mandatory_requirements"] == []
+    # Strictly JSON serializable
+    serialized = json.dumps(res)
+    assert isinstance(serialized, str)
+    # Streamlit is NOT imported by predict.py
+    assert "streamlit" not in sys.modules
+
+
+def test_predict_is_deterministic():
+    r = "Software Engineer with 3 years in Python, Docker, and PostgreSQL."
+    j = "Backend Engineer. Mandatory: Python, PostgreSQL, Docker."
+    out1 = predict(r, j)
+    out2 = predict(r, j)
+    assert out1 == out2
+
+
+def test_predict_accepts_pdf_bytes():
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_text((72, 72), "Experience\nJan 2021 - Dec 2024: Backend Developer using Python and FastAPI.")
+    pdf_bytes = doc.tobytes()
+    doc.close()
+
+    res = predict(pdf_bytes, "Python Backend Engineer. Mandatory: Python, FastAPI.")
+    assert "Python" in res["matched_skills"]
+    assert res["suitability"] != "Unknown"
+
+
+def test_predict_handles_malformed_inputs_gracefully():
+    for bad_res in ["", "   \n--- ###", b"corrupt-pdf-bytes"]:
+        res = predict(bad_res, "Data Analyst. Mandatory: SQL.")
+        assert res["suitability"] == "Unknown"
+        assert res["manual_review_required"] is True
+        assert res["matching_score"] == 0.0
+
+    bad_jd_res = predict("Experienced Python Engineer with 5 years experience.", "   ")
+    assert bad_jd_res["suitability"] == "Unknown"
+    assert bad_jd_res["manual_review_required"] is True
