@@ -34,15 +34,57 @@ class EvidenceItem:
         return asdict(self)
 
 
+def extract_mandatory_or_groups(
+    mandatory_clauses: List[str],
+    taxonomy: Optional[SkillTaxonomy] = None,
+) -> List[Set[str]]:
+    """
+    Detect skill disjunctions like 'FastAPI or Docker' / 'RTOS (FreeRTOS or Zephyr)'
+    inside mandatory clauses so satisfying any alternative meets the requirement.
+    """
+    import re
+    from src.nlp.skill_extractor import extract_skills_from_text
+
+    tax = taxonomy or get_taxonomy()
+    groups: List[Set[str]] = []
+    # Split clauses into short fragments keeping parentheses content inspectable
+    frag_split_re = re.compile(r"[,;:\(\)]|\band\b|\bwith\b", re.IGNORECASE)
+    or_split_re = re.compile(r"\s+(?:or|/)\s+", re.IGNORECASE)
+
+    for clause in mandatory_clauses:
+        for frag in frag_split_re.split(clause):
+            if not or_split_re.search(frag):
+                continue
+            parts = [p.strip() for p in or_split_re.split(frag) if p.strip()]
+            if len(parts) < 2:
+                continue
+            alt_skills: Set[str] = set()
+            populated_parts = 0
+            for part in parts:
+                part_sk = {
+                    k
+                    for k, v in extract_skills_from_text(part, taxonomy=tax, enable_fuzzy=False).items()
+                    if not v.negated
+                }
+                if part_sk:
+                    populated_parts += 1
+                    alt_skills.update(part_sk)
+            if populated_parts >= 2 and len(alt_skills) >= 2:
+                groups.append(alt_skills)
+    return groups
+
+
 def build_skill_evidence(
     jd_mand_skills: Set[str],
     jd_pref_skills: Set[str],
     jd_all_skills: Set[str],
     res_skills: Dict[str, ExtractedSkill],
     taxonomy: Optional[SkillTaxonomy] = None,
+    mandatory_or_groups: Optional[List[Set[str]]] = None,
 ) -> List[EvidenceItem]:
     """
-    Create evidence items for every skill requested by the job description.
+    Create evidence items for every skill requested by the job description,
+    respecting mandatory OR-alternative groups when any alternative is satisfied.
     """
     tax = taxonomy or get_taxonomy()
     items: List[EvidenceItem] = []
@@ -51,9 +93,20 @@ def build_skill_evidence(
         k: v for k, v in res_skills.items() if not v.negated and v.context_type != "unrelated"
     }
 
+    # Any unmet skill belonging to an already-satisfied mandatory OR-group becomes an optional alternative
+    satisfied_or_alt_map: Dict[str, str] = {}
+    for grp in mandatory_or_groups or []:
+        matched_in_grp = sorted(grp & set(valid_res_skills.keys()))
+        if matched_in_grp:
+            winner = matched_in_grp[0]
+            for alt in grp:
+                if alt != winner:
+                    satisfied_or_alt_map[alt] = winner
+
     ordered_skills = sorted(jd_mand_skills) + sorted((jd_all_skills - jd_mand_skills))
     for req_skill in ordered_skills:
-        priority = "mandatory" if req_skill in jd_mand_skills else "preferred"
+        is_alt_satisfied = req_skill in satisfied_or_alt_map
+        priority = "alternative" if is_alt_satisfied else ("mandatory" if req_skill in jd_mand_skills else "preferred")
 
         if req_skill in res_skills:
             info = res_skills[req_skill]
@@ -87,6 +140,18 @@ def build_skill_evidence(
                     section=info.section,
                     confidence=round(info.confidence, 2),
                 ))
+        elif is_alt_satisfied:
+            winner = satisfied_or_alt_map[req_skill]
+            items.append(EvidenceItem(
+                requirement=req_skill,
+                category="skill",
+                priority="alternative",
+                status="SATISFIED",
+                extracted_evidence=f"Mandatory OR-alternative satisfied via '{winner}'",
+                section=valid_res_skills[winner].section,
+                confidence=round(valid_res_skills[winner].confidence, 2),
+                related_skill_found=winner,
+            ))
         else:
             # Check for related / transferable skill in resume
             related_hits = [
@@ -258,9 +323,9 @@ def build_unextracted_requirement_evidence(
     taxonomy: Optional[SkillTaxonomy] = None,
 ) -> List[EvidenceItem]:
     """
-    Represent mandatory or preferred JD clauses that yielded zero structured
-    skill, experience, degree, or certification items as explicit `UNKNOWN`
-    items rather than silently omitting them.
+    Represent mandatory or preferred JD clauses (and mixed sub-phrases) that
+    yielded zero structured skill, experience, degree, or certification items
+    as explicit `UNKNOWN` items rather than silently omitting them.
     """
     import re
     from src.nlp.skill_extractor import extract_skills_from_text
@@ -269,44 +334,75 @@ def build_unextracted_requirement_evidence(
 
     tax = taxonomy or get_taxonomy()
     items: List[EvidenceItem] = []
+    seen_reqs: Set[str] = set()
 
-    def _clause_has_structured_match(clause: str) -> bool:
-        if extract_skills_from_text(clause, taxonomy=tax, enable_fuzzy=False):
+    def _has_structured_match(fragment: str) -> bool:
+        if extract_skills_from_text(fragment, taxonomy=tax, enable_fuzzy=False):
             return True
-        if MIN_YEARS_RE.search(clause):
+        if MIN_YEARS_RE.search(fragment):
             return True
-        if any(pat.search(clause) for _, _, pat in DEGREE_LEVELS):
+        if any(pat.search(fragment) for _, _, pat in DEGREE_LEVELS):
             return True
-        if CERT_RE.search(clause):
+        if CERT_RE.search(fragment):
             return True
         return False
 
     cue_prefix_re = re.compile(
-        r"^(?:mandatory|required|preferred|nice\s+to\s+have|bonus|desired|desirable|optional)\s*:\s*",
+        r"^(?:(?:mandatory|required|preferred|nice\s+to\s+have|bonus|desired|desirable|optional)\s*:\s*|"
+        r"(?:must\s+have|need(?:ed)?\s+to\s+have|strong\s+experience\s+(?:in|with)|"
+        r"proficiency\s+in|familiarity\s+with|experience\s+(?:in|with)|knowledge\s+of|strong|proven)\s+)+",
+        re.IGNORECASE,
+    )
+    cue_suffix_re = re.compile(
+        r"\s+(?:is\s+an\s+advantage|is\s+a\s+plus|required|preferred|optional|mandatory|desired)\.?$",
         re.IGNORECASE,
     )
     boilerplate_re = re.compile(
-        r"^(?:must\s+have|required|preferred|bonus|plus|advantage)\.?$",
+        r"^(?:must\s+have|required|preferred|bonus|plus|advantage|skills?|requirements?|qualifications?|experience|etc\.?)\.?$",
         re.IGNORECASE,
     )
+    hr_noise_re = re.compile(
+        r"\b(?:equal\s+opportunity|401k|dental|vision|medical\s+insurance|parental\s+leave|salary|compensation|about\s+us|who\s+we\s+are)\b",
+        re.IGNORECASE,
+    )
+    # Split outside parentheses on comma, semicolon, or ' and '
+    sub_split_re = re.compile(r"(?:[,;]|\s+\band\b\s+)(?![^()]*\))", re.IGNORECASE)
 
     for priority, clauses in [
         ("mandatory", parsed_jd.mandatory_clauses),
         ("preferred", parsed_jd.preferred_clauses),
     ]:
         for clause in clauses:
-            cleaned = cue_prefix_re.sub("", clause).strip()
-            if len(cleaned.split()) < 2 or boilerplate_re.match(cleaned):
+            if hr_noise_re.search(clause):
                 continue
-            if not _clause_has_structured_match(clause):
-                items.append(EvidenceItem(
-                    requirement=cleaned[:120] + ("..." if len(cleaned) > 120 else ""),
-                    category="requirement",
-                    priority=priority,
-                    status="UNKNOWN",
-                    extracted_evidence="Unextracted JD requirement (outside skill/experience/degree taxonomy); verify manually",
-                    section="none",
-                    confidence=0.0,
-                ))
+            # Split mixed clauses (e.g. "Python, FastAPI, MLOps, and stakeholder alignment")
+            fragments = [f.strip() for f in sub_split_re.split(clause) if f.strip()]
+            # If the clause is a single cohesive requirement sentence, check sub-phrases cleanly
+            for frag in fragments:
+                cleaned = cue_suffix_re.sub("", cue_prefix_re.sub("", frag)).strip(" ,;:-•*\t.")
+                words = cleaned.split()
+                if not cleaned or boilerplate_re.match(cleaned) or hr_noise_re.search(cleaned):
+                    continue
+                # Allow concise technical acronyms (e.g., "MLOps", "CI/CD") or multi-word phrases (>= 2 words)
+                is_single_tech_term = len(words) == 1 and len(cleaned) >= 3 and (cleaned.isupper() or any(c.isupper() for c in cleaned[1:]))
+                if len(words) < 2 and not is_single_tech_term:
+                    continue
+                # Skip long prose paragraphs (> 14 words) that weren't directly framed as a concise requirement
+                if len(words) > 14 and len(fragments) == 1 and not cue_prefix_re.search(frag):
+                    continue
+                if not _has_structured_match(frag):
+                    norm_key = cleaned.lower()
+                    if norm_key in seen_reqs:
+                        continue
+                    seen_reqs.add(norm_key)
+                    items.append(EvidenceItem(
+                        requirement=cleaned[:120] + ("..." if len(cleaned) > 120 else ""),
+                        category="requirement",
+                        priority=priority,
+                        status="UNKNOWN",
+                        extracted_evidence="Unextracted JD requirement (outside skill/experience/degree taxonomy); verify manually",
+                        section="none",
+                        confidence=0.0,
+                    ))
 
     return items

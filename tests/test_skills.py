@@ -109,3 +109,11 @@ def test_multidomain_non_tech_esco_extraction():
     assert "Power Electronics" in elec_skills
     assert "MATLAB" in elec_skills
     assert "control systems" in {k.lower() for k in elec_skills}
+
+    biz_text = (
+        "Operations & Marketing Manager leading FP&A budgeting, SEO, CRM via HubSpot, "
+        "supply chain management, procurement, and stakeholder management."
+    )
+    biz_skills = extract_skills_from_text(biz_text, enable_fuzzy=False)
+    for expected in ["FP&A", "Budgeting", "SEO", "CRM", "HubSpot", "Supply Chain Management", "Procurement", "Stakeholder Management"]:
+        assert expected in biz_skills

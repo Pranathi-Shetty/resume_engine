@@ -196,5 +196,33 @@ def test_unextracted_jd_requirements_marked_unknown():
     assert any(it.priority == "mandatory" and "stakeholder" in it.requirement.lower() for it in unext)
     assert any(it.priority == "preferred" and "mentoring" in it.requirement.lower() for it in unext)
 
+
+def test_mandatory_or_group_and_mixed_clause_extraction():
+    resume = (
+        "ML Engineer with 4 years experience.\n"
+        "Experience\nJan 2021 - Dec 2024: Built Python, scikit-learn, and FastAPI services."
+    )
+    jd = (
+        "ML Engineer\n"
+        "Mandatory: Must have Python, scikit-learn, model deployment (FastAPI or Docker), and executive board reporting."
+    )
+    pr = parse_resume(resume)
+    pj = parse_job_description(jd)
+    tax = SkillTaxonomy(load_esco=False)
+    r_sk = extract_skills_from_text(pr.clean_text, sections=pr.sections, taxonomy=tax, enable_fuzzy=False)
+
+    ver = verify_requirements(
+        pr, r_sk, pj,
+        jd_mand_skills={"Python", "scikit-learn", "FastAPI", "Docker"},
+        jd_pref_skills=set(),
+        jd_all_skills={"Python", "scikit-learn", "FastAPI", "Docker"},
+        taxonomy=tax,
+    )
+    # FastAPI satisfies 'FastAPI or Docker' -> Docker must NOT be flagged missing mandatory
+    assert ver.missing_mandatory_requirements == []
+    # Unextracted 'executive board reporting' inside mixed clause must appear as UNKNOWN
+    unext = [it for it in ver.items if it.category == "requirement"]
+    assert any("executive board reporting" in it.requirement.lower() and it.status == "UNKNOWN" for it in unext)
+
     expl = generate_explanations("No Fit", 35.0, pr, pj, ver, {"manual_review_required": True, "abstention_reasons": ["Keyword stuffing"]})
     assert len(expl) >= 3

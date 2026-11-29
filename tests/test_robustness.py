@@ -151,3 +151,72 @@ def test_challenge_dataset_benchmark():
             assert out["suitability"] == "Unknown", f"{row['id']} should be Unknown"
         if row["expected_manual_review"]:
             assert out["manual_review_required"] is True, f"{row['id']} failed to flag manual_review_required"
+
+
+def test_six_candidate_scenarios():
+    """End-to-end verification of the six canonical candidate evaluation scenarios."""
+    # Scenario 1: Strong Technical Match with OR-clause alternative satisfied
+    s1 = predict(
+        "Summary\nSenior ML Engineer with 5 years production experience.\n"
+        "Experience\nJan 2020 - Dec 2024: Built NLP pipelines with Python, scikit-learn, and FastAPI on AWS.\n"
+        "Education\nM.S. in Computer Science",
+        "ML Engineer\nMandatory: Must have 3+ years experience, Python, scikit-learn, model deployment (FastAPI or Docker), Bachelor's degree required.",
+    )
+    assert s1["missing_mandatory_requirements"] == []
+    assert s1["suitability"] in {"Suitable", "Partially Suitable"}
+
+    # Scenario 2: Missing Mandatory Skill & Certification
+    s2 = predict(
+        "Data Analyst with 4 years experience in SQL and Tableau.",
+        "Program Manager\nMandatory: Python, Kubernetes, PMP certification, 3+ years experience.",
+    )
+    assert s2["suitability"] != "Suitable"
+    assert "Certification: PMP" in s2["missing_mandatory_requirements"]
+    assert "Python" in s2["missing_mandatory_requirements"]
+
+    # Scenario 3: Transferable / Related Skill Match
+    s3 = predict(
+        "Deep Learning Engineer with 4 years experience.\nExperience\nJan 2021 - Dec 2024: Python, PyTorch, Docker.",
+        "Deep Learning Engineer\nMandatory: Python, TensorFlow, Docker.",
+    )
+    tf_row = next(it for it in s3["requirement_assessment"] if it["requirement"] == "TensorFlow")
+    assert tf_row["status"] == "PARTIALLY_SATISFIED"
+    assert tf_row["related_skill_found"] == "PyTorch"
+    assert s3["suitability"] != "Suitable"
+
+    # Scenario 4: Adversarial Integrity Failure (Negation + Contradiction + Stuffing)
+    s4 = predict(
+        "Summary: 12 years experience.\nSkills: Python Python Python AWS AWS AWS Docker Docker Spark SQL.\n"
+        "Experience\nJun 2024 - Aug 2024: Cloud Intern. No experience with Kubernetes.",
+        "Cloud Architect\nMandatory: 5+ years AWS, Kubernetes.",
+    )
+    assert s4["suitability"] != "Suitable"
+    assert s4["manual_review_required"] is True
+
+    # Scenario 5: Non-Technical Role Match (Finance & Operations)
+    s5 = predict(
+        "Summary\nSenior Finance & Operations Manager with 6 years experience.\n"
+        "Experience\nJan 2019 - Dec 2024: Led FP&A budgeting, financial forecasting, GAAP reporting, "
+        "supply chain management, procurement, and stakeholder management.\n"
+        "Education\nM.B.A. in Finance",
+        "Finance & Operations Lead\nMandatory: Must have 4+ years experience in FP&A, budgeting, GAAP, "
+        "supply chain management, and stakeholder management. Bachelor's degree required.",
+    )
+    for sk in ["FP&A", "Budgeting", "GAAP", "Supply Chain Management", "Stakeholder Management"]:
+        assert sk in s5["matched_skills"]
+    assert s5["missing_mandatory_requirements"] == []
+
+    # Scenario 6: Mixed Unextracted Requirement + Malformed Input Abstention
+    s6_unext = predict(
+        "Software Engineer with 4 years in Python and FastAPI.",
+        "Senior Engineer\nMandatory: Python, FastAPI, and cross-functional crisis leadership.",
+    )
+    assert any(
+        it["category"] == "requirement" and it["status"] == "UNKNOWN" and "crisis leadership" in it["requirement"].lower()
+        for it in s6_unext["requirement_assessment"]
+    )
+    assert s6_unext["manual_review_required"] is True
+
+    s6_malformed = predict("   ### ---   ", "Backend Engineer. Mandatory: Python.")
+    assert s6_malformed["suitability"] == "Unknown"
+    assert s6_malformed["manual_review_required"] is True

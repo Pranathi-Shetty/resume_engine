@@ -117,12 +117,16 @@ def parse_job_description(text: str) -> ParsedJobDescription:
     preferred_clauses: List[str] = []
     general_clauses: List[str] = []
 
-    # Split into sentences/bullets and classify each clause using sticky section state
-    raw_clauses = re.split(r"(?:\n+|[.;](?=\s|$))", clean_text)
+    # Split into sentences/bullets and before inline Mandatory:/Preferred: section labels
+    raw_clauses = re.split(
+        r"(?:\n+|[.;](?=\s|$)|(?=[,;]\s*(?:mandatory|required|preferred|nice\s+to\s+have|bonus|optional)\s*:))",
+        clean_text,
+        flags=re.IGNORECASE,
+    )
     active_mode = "general"
 
     for clause in raw_clauses:
-        c = clause.strip(" -•*\t")
+        c = clause.strip(" ,;-•*\t")
         if len(c) < 3:
             continue
 

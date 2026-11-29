@@ -44,8 +44,8 @@ joblib>=1.3.0
 pytest>=8.0.0
 pytest-cov>=4.1.0
 
-# --- Experiment Tracking ---
-mlflow>=2.10.0
+# --- Experiment Tracking (logged to reports/experiments/*.csv & *.json) ---
+# mlflow>=2.10.0           # Optional external tracking server
 
 # --- Dataset Loading ---
 datasets>=2.18.0           # HuggingFace datasets

@@ -24,6 +24,7 @@ from src.intelligence.evidence_engine import (
     build_experience_and_qualification_evidence,
     build_skill_evidence,
     build_unextracted_requirement_evidence,
+    extract_mandatory_or_groups,
 )
 from src.nlp.skill_extractor import ExtractedSkill
 from src.nlp.skill_taxonomy import SkillTaxonomy
@@ -57,12 +58,14 @@ def verify_requirements(
     Verify all JD requirements against parsed resume evidence, adjusting
     academic-only skill status when professional experience is demanded.
     """
+    or_groups = extract_mandatory_or_groups(parsed_jd.mandatory_clauses, taxonomy=taxonomy)
     skill_items = build_skill_evidence(
         jd_mand_skills=jd_mand_skills,
         jd_pref_skills=jd_pref_skills,
         jd_all_skills=jd_all_skills,
         res_skills=res_skills,
         taxonomy=taxonomy,
+        mandatory_or_groups=or_groups,
     )
 
     # Downgrade academic-only mandatory skills to PARTIALLY_SATISFIED if JD asks for >= 2 yrs prod experience

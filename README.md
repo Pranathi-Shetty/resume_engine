@@ -35,7 +35,7 @@ An evidence-driven, uncertainty-aware candidate intelligence platform that combi
 1. **Evidence-Grounded Intelligence** ([src/intelligence/evidence_engine.py](src/intelligence/evidence_engine.py)) — Every matched or unmet requirement traces back to verbatim resume sentences and sections (never fabricated).
 2. **Uncertainty-Aware Decisions** ([src/intelligence/uncertainty_engine.py](src/intelligence/uncertainty_engine.py)) — 5-state verification (`SATISFIED`, `PARTIALLY_SATISFIED`, `NOT_SATISFIED`, `UNKNOWN`, `CONFLICTING_EVIDENCE`) with `manual_review_required` abstention flags; unmentioned skills are never conflated with confirmed absence.
 3. **Mandatory Requirement Safeguard** ([src/intelligence/requirement_verifier.py](src/intelligence/requirement_verifier.py)) — Deterministic gating ensures high semantic similarity can never override explicitly unmet mandatory requirements.
-4. **Cross-Domain Generalization** ([src/nlp/skill_taxonomy.py](src/nlp/skill_taxonomy.py)) — Combines ESCO v1.2.0 (`13,886` canonical skills, `99,271` aliases), transferable skill clusters (`PyTorch ↔ TensorFlow` marked related, not exact), and `all-MiniLM-L6-v2`.
+4. **Cross-Domain Generalization** ([src/nlp/skill_taxonomy.py](src/nlp/skill_taxonomy.py)) — Combines ESCO v1.2.0 (`13,981` canonical skills, `99,355` total aliases, `2,859` indexed knowledge terms), curated tech & non-tech domain aliases (Finance/FP&A, Marketing/Sales, HR, Supply Chain, Operations), transferable clusters (`PyTorch ↔ TensorFlow`), and `all-MiniLM-L6-v2`.
 5. **Counterfactual Improvement Engine** ([src/intelligence/recommendation_engine.py](src/intelligence/recommendation_engine.py)) — Suggests genuine, gap-grounded evidence improvements (never keyword stuffing or fabricating skills).
 
 ---
@@ -162,7 +162,7 @@ python scripts/run_perturbation_study.py
 ```bash
 pytest tests/ -v
 ```
-All **52/52 tests** pass across `test_app.py`, `test_data.py`, `test_features.py`, `test_parsing.py`, `test_prediction.py`, `test_robustness.py`, and `test_skills.py` + `test_uncertainty.py`.
+All **55/55 tests** pass across `test_app.py`, `test_data.py`, `test_features.py`, `test_parsing.py`, `test_prediction.py`, `test_robustness.py` (including all 12 challenge cases and the 6 canonical candidate scenarios), `test_skills.py`, and `test_uncertainty.py`.
 
 ### 4. Launch the Streamlit Application
 ```bash
@@ -175,7 +175,7 @@ streamlit run app/streamlit_app.py
 
 1. **Proxy Labels:** Training labels from Dataset 1 are proxy suitability labels (`643` unique resumes) rather than real hiring outcomes; calibrate against verified recruiter shortlist feedback in production.
 2. **Length Calibration Shift & Residual Overfitting:** Concise 20–40 word Role Radar profiles score lower on raw score (`mean_pred = 33.52` vs `76.10` gold) despite strong rank correlation ($\rho = 0.5822, p = 5.93 \times 10^{-11}$). Regularization + sigmoid calibration reduced the `HistGradientBoosting` train–test F1 gap from `0.2223` to **`0.1864`** (`0.9364` vs `0.7500`); larger unique-resume training pools and section-level MiniLM pooling would narrow it further.
-3. **Scanned PDFs / Legacy `.doc`:** Multi-domain ESCO knowledge extraction (`2,859` terms + expanded aliases) and native `.docx` parsing are now enabled, while image-only/scanned PDFs still require OCR (Tesseract/PaddleOCR) and legacy binary `.doc` files are rejected cleanly.
+3. **Clause & Input Boundaries:** Mandatory `OR`-alternative groups (e.g. `FastAPI or Docker`), mixed-clause `UNKNOWN` sub-phrases, mandatory vs. preferred certification priority, and native `.docx` parsing are now supported. Image-only/scanned PDFs still require OCR (Tesseract/PaddleOCR), legacy binary `.doc` files are rejected cleanly, and soft requirements inside mixed prose may still be flagged `UNKNOWN` for manual verification.
 
 ---
 

@@ -129,9 +129,7 @@
       "score": 58.8,
       "expected_review": false,
       "actual_review": false,
-      "missing_mandatory": [
-        "Docker"
-      ]
+      "missing_mandatory": []
     },
     {
       "id": "chal_02_partial_fit_missing_mandatory",

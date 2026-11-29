@@ -134,3 +134,11 @@ def test_docx_extraction_file_and_bytes(tmp_path):
 
     parsed_bytes = parse_resume(docx_bytes, is_file=True)
     assert parsed_bytes.clean_text == parsed_file.clean_text
+
+
+def test_job_parser_inline_preferred_split():
+    jd = "ML Engineer. Mandatory: Python, FastAPI, Preferred: Docker, AWS."
+    parsed = parse_job_description(jd)
+    assert any("Python" in c for c in parsed.mandatory_clauses)
+    assert any("Docker" in c for c in parsed.preferred_clauses)
+    assert not any("Docker" in c for c in parsed.mandatory_clauses)

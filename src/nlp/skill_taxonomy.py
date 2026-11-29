@@ -158,12 +158,76 @@ CUSTOM_SKILL_ALIASES: Dict[str, str] = {
     "accounts payable": "Accounts Payable",
     "accounts receivable": "Accounts Receivable",
     "tax accounting": "Tax Accounting",
+    "tax compliance": "Tax Compliance",
     "financial reporting": "Financial Reporting",
     "financial modeling": "Financial Modeling",
+    "fp&a": "FP&A",
+    "financial planning and analysis": "FP&A",
+    "budgeting": "Budgeting",
+    "forecasting": "Financial Forecasting",
+    "financial forecasting": "Financial Forecasting",
+    "cost accounting": "Cost Accounting",
+    "internal audit": "Internal Audit",
+    "variance analysis": "Variance Analysis",
+    "balance sheet": "Balance Sheet Analysis",
+    "profit and loss": "P&L Management",
+    "p&l": "P&L Management",
+    "treasury": "Treasury Management",
+    "credit analysis": "Credit Analysis",
+    "risk management": "Risk Management",
+    "underwriting": "Underwriting",
+    "kyc": "KYC",
+    "aml": "Anti-Money Laundering",
     "auditing": "Auditing",
     "bookkeeping": "Bookkeeping",
     "quickbooks": "QuickBooks",
     "account reconciliation": "Account Reconciliation",
+    # Marketing, Sales & Product
+    "digital marketing": "Digital Marketing",
+    "seo": "SEO",
+    "sem": "SEM",
+    "content marketing": "Content Marketing",
+    "social media marketing": "Social Media Marketing",
+    "email marketing": "Email Marketing",
+    "google analytics": "Google Analytics",
+    "hubspot": "HubSpot",
+    "crm": "CRM",
+    "lead generation": "Lead Generation",
+    "account management": "Account Management",
+    "business development": "Business Development",
+    "b2b sales": "B2B Sales",
+    "contract negotiation": "Contract Negotiation",
+    "client relationship management": "Client Relationship Management",
+    "market research": "Market Research",
+    "product management": "Product Management",
+    "go-to-market": "Go-To-Market Strategy",
+    # HR, Operations, Supply Chain & Management
+    "talent acquisition": "Talent Acquisition",
+    "recruiting": "Recruiting",
+    "onboarding": "Employee Onboarding",
+    "performance management": "Performance Management",
+    "employee relations": "Employee Relations",
+    "hris": "HRIS",
+    "workday": "Workday",
+    "supply chain management": "Supply Chain Management",
+    "procurement": "Procurement",
+    "inventory management": "Inventory Management",
+    "logistics": "Logistics",
+    "vendor management": "Vendor Management",
+    "lean six sigma": "Lean Six Sigma",
+    "six sigma": "Six Sigma",
+    "quality assurance": "Quality Assurance",
+    "standard operating procedures": "Standard Operating Procedures",
+    "project management": "Project Management",
+    "program management": "Program Management",
+    "stakeholder management": "Stakeholder Management",
+    "change management": "Change Management",
+    "people management": "People Management",
+    "cross-functional collaboration": "Cross-Functional Collaboration",
+    "strategic planning": "Strategic Planning",
+    "regulatory compliance": "Regulatory Compliance",
+    "data analysis": "Data Analysis",
+    "data analytics": "Data Analysis",
     # Electrical / Mechanical / CAD
     "autocad": "AutoCAD",
     "solidworks": "SolidWorks",
@@ -180,6 +244,8 @@ CUSTOM_SKILL_ALIASES: Dict[str, str] = {
     "power electronics": "Power Electronics",
     # Clinical / Healthcare / Regulatory
     "clinical trials": "Clinical Trials",
+    "clinical research": "Clinical Research",
+    "patient care": "Patient Care",
     "hipaa": "HIPAA",
     "fda compliance": "FDA Compliance",
     "immunoassay": "Immunoassay",
@@ -209,6 +275,12 @@ RELATED_SKILL_CLUSTERS: List[Set[str]] = [
     {"Apache Spark", "Apache Airflow", "Apache Kafka", "Snowflake"},
     {"Tableau", "Power BI", "Microsoft Excel"},
     {"FreeRTOS", "Zephyr RTOS", "RTOS"},
+    {"GAAP", "IFRS", "Financial Reporting", "General Ledger"},
+    {"FP&A", "Budgeting", "Financial Forecasting", "Variance Analysis"},
+    {"SEO", "SEM", "Digital Marketing", "Content Marketing"},
+    {"HubSpot", "Salesforce", "CRM"},
+    {"Supply Chain Management", "Procurement", "Logistics", "Inventory Management"},
+    {"Project Management", "Program Management", "Agile", "Scrum"},
 ]
 
 
@@ -243,9 +315,12 @@ class SkillTaxonomy:
         if cache_path.exists():
             try:
                 cached = joblib.load(cache_path)
-                if cached.get("mtime") == csv_mtime and cached.get("version") == 2:
-                    self.canonical_skills = cached["canonical_skills"]
-                    self.alias_to_canonical = cached["alias_to_canonical"]
+                if cached.get("mtime") == csv_mtime and cached.get("version") == 3:
+                    self.canonical_skills = set(cached["canonical_skills"])
+                    self.alias_to_canonical = dict(cached["alias_to_canonical"])
+                    # Always overlay latest curated custom aliases
+                    self.alias_to_canonical.update(CUSTOM_SKILL_ALIASES)
+                    self.canonical_skills.update(CUSTOM_SKILL_ALIASES.values())
                     self.esco_extract_map = cached.get("esco_extract_map", {})
                     self.esco_loaded = True
                     logger.info(
@@ -292,7 +367,7 @@ class SkillTaxonomy:
             ensure_directory(cache_path.parent)
             joblib.dump(
                 {
-                    "version": 2,
+                    "version": 3,
                     "mtime": csv_mtime,
                     "canonical_skills": self.canonical_skills,
                     "alias_to_canonical": self.alias_to_canonical,
