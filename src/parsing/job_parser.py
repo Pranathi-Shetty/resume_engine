@@ -35,7 +35,7 @@ PREFERRED_CUES = re.compile(
 )
 
 MIN_YEARS_RE = re.compile(
-    r"(?:minimum|at\s+least|min\.?)?\s*(\d{1,2})\s*\+?\s*(?:years?|yrs?)\s+(?:of\s+)?(?:[\w\s]{0,25})?(?:experience|exp)",
+    r"(?:minimum|at\s+least|min\.?)?\s*(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b",
     re.IGNORECASE,
 )
 

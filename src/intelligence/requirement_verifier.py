@@ -97,6 +97,11 @@ def verify_requirements(
             elif it.status == "UNKNOWN" and it.category == "skill":
                 missing_mandatory.append(it.requirement)
                 gate_reasons.append(f"Mandatory skill '{it.requirement}' has no supporting evidence (UNKNOWN).")
+            elif it.status == "PARTIALLY_SATISFIED" and it.category == "skill":
+                gate_reasons.append(f"Mandatory skill '{it.requirement}' is only PARTIALLY_SATISFIED.")
+
+    if parsed_res.has_timeline_contradiction:
+        gate_reasons.append("Resume contains contradictory experience timeline claims.")
 
     return VerificationSummary(
         items=all_items,

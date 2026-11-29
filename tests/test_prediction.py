@@ -9,8 +9,9 @@ Validates the standalone `predict(resume, job_description)` contract:
   - Independence from Streamlit
 """
 
+import ast
 import json
-import sys
+from pathlib import Path
 
 import pymupdf
 
@@ -54,8 +55,20 @@ def test_predict_contract_and_json_serializable():
     # Strictly JSON serializable
     serialized = json.dumps(res)
     assert isinstance(serialized, str)
-    # Streamlit is NOT imported by predict.py
-    assert "streamlit" not in sys.modules
+    # Streamlit is NOT imported by predict.py (order-independent AST check)
+    predict_src = (Path(__file__).resolve().parent.parent / "src" / "models" / "predict.py").read_text(encoding="utf-8")
+    tree = ast.parse(predict_src)
+    imported = {
+        alias.name.split(".")[0]
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+    } | {
+        (node.module or "").split(".")[0]
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+    }
+    assert "streamlit" not in imported
 
 
 def test_predict_is_deterministic():

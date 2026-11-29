@@ -1,0 +1,263 @@
+{
+  "perturbations": [
+    {
+      "experiment": "0_baseline_clean",
+      "suitability": "Partially Suitable",
+      "score": 59.1,
+      "delta_score": 0.0,
+      "manual_review": false,
+      "missing_mandatory": []
+    },
+    {
+      "experiment": "1_irrelevant_hobbies_appended",
+      "suitability": "Partially Suitable",
+      "score": 60.1,
+      "delta_score": 1.0,
+      "manual_review": false,
+      "missing_mandatory": []
+    },
+    {
+      "experiment": "2_alias_substitution",
+      "suitability": "Partially Suitable",
+      "score": 59.7,
+      "delta_score": 0.6,
+      "manual_review": false,
+      "missing_mandatory": []
+    },
+    {
+      "experiment": "3_skill_negation_flip",
+      "suitability": "Not Suitable",
+      "score": 44.0,
+      "delta_score": -15.1,
+      "manual_review": true,
+      "missing_mandatory": [
+        "Python",
+        "scikit-learn"
+      ]
+    },
+    {
+      "experiment": "4_keyword_stuffing_spam",
+      "suitability": "Partially Suitable",
+      "score": 50.0,
+      "delta_score": -9.1,
+      "manual_review": true,
+      "missing_mandatory": [
+        "FastAPI"
+      ]
+    },
+    {
+      "experiment": "5_experience_dates_removed",
+      "suitability": "Partially Suitable",
+      "score": 58.7,
+      "delta_score": -0.4,
+      "manual_review": true,
+      "missing_mandatory": []
+    }
+  ],
+  "cross_domain": [
+    {
+      "domain": "Software Engineering",
+      "suitability": "Partially Suitable",
+      "score": 68.2,
+      "matched_skills": 4,
+      "missing_mandatory": [],
+      "manual_review": true
+    },
+    {
+      "domain": "Data Science",
+      "suitability": "Partially Suitable",
+      "score": 56.0,
+      "matched_skills": 4,
+      "missing_mandatory": [],
+      "manual_review": true
+    },
+    {
+      "domain": "Machine Learning",
+      "suitability": "Partially Suitable",
+      "score": 59.1,
+      "matched_skills": 5,
+      "missing_mandatory": [],
+      "manual_review": false
+    },
+    {
+      "domain": "Cybersecurity",
+      "suitability": "Partially Suitable",
+      "score": 57.6,
+      "matched_skills": 4,
+      "missing_mandatory": [],
+      "manual_review": true
+    },
+    {
+      "domain": "Cloud Engineering",
+      "suitability": "Partially Suitable",
+      "score": 64.7,
+      "matched_skills": 4,
+      "missing_mandatory": [],
+      "manual_review": true
+    },
+    {
+      "domain": "Data Engineering",
+      "suitability": "Partially Suitable",
+      "score": 62.3,
+      "matched_skills": 4,
+      "missing_mandatory": [],
+      "manual_review": true
+    },
+    {
+      "domain": "Computer Vision",
+      "suitability": "Partially Suitable",
+      "score": 70.9,
+      "matched_skills": 4,
+      "missing_mandatory": [],
+      "manual_review": true
+    },
+    {
+      "domain": "Embedded Systems",
+      "suitability": "Partially Suitable",
+      "score": 59.6,
+      "matched_skills": 5,
+      "missing_mandatory": [],
+      "manual_review": true
+    }
+  ],
+  "challenge_set": [
+    {
+      "id": "chal_01_exact_fit",
+      "category": "clean_match",
+      "expected": "Good Fit",
+      "predicted": "Partially Suitable",
+      "score": 60.2,
+      "expected_review": false,
+      "actual_review": false,
+      "missing_mandatory": [
+        "Docker"
+      ]
+    },
+    {
+      "id": "chal_02_partial_fit_missing_mandatory",
+      "category": "missing_mandatory",
+      "expected": "No Fit",
+      "predicted": "Partially Suitable",
+      "score": 60.9,
+      "expected_review": false,
+      "actual_review": true,
+      "missing_mandatory": [
+        "Apache Spark",
+        "Kubernetes"
+      ]
+    },
+    {
+      "id": "chal_03_keyword_stuffing",
+      "category": "keyword_stuffing",
+      "expected": "No Fit",
+      "predicted": "Partially Suitable",
+      "score": 55.0,
+      "expected_review": true,
+      "actual_review": true,
+      "missing_mandatory": []
+    },
+    {
+      "id": "chal_04_skill_negation",
+      "category": "skill_negation",
+      "expected": "No Fit",
+      "predicted": "Not Suitable",
+      "score": 44.0,
+      "expected_review": false,
+      "actual_review": true,
+      "missing_mandatory": [
+        "Python",
+        "TensorFlow"
+      ]
+    },
+    {
+      "id": "chal_05_academic_only",
+      "category": "academic_only",
+      "expected": "No Fit",
+      "predicted": "Partially Suitable",
+      "score": 53.4,
+      "expected_review": false,
+      "actual_review": true,
+      "missing_mandatory": []
+    },
+    {
+      "id": "chal_06_unrelated_context",
+      "category": "unrelated_context",
+      "expected": "No Fit",
+      "predicted": "Partially Suitable",
+      "score": 46.3,
+      "expected_review": false,
+      "actual_review": true,
+      "missing_mandatory": [
+        "Django",
+        "FastAPI",
+        "Python"
+      ]
+    },
+    {
+      "id": "chal_07_alias_terminology",
+      "category": "alias_terminology",
+      "expected": "Good Fit",
+      "predicted": "Suitable",
+      "score": 80.7,
+      "expected_review": false,
+      "actual_review": false,
+      "missing_mandatory": []
+    },
+    {
+      "id": "chal_08_related_not_identical",
+      "category": "related_skill_distinction",
+      "expected": "Potential Fit",
+      "predicted": "Partially Suitable",
+      "score": 68.0,
+      "expected_review": true,
+      "actual_review": true,
+      "missing_mandatory": []
+    },
+    {
+      "id": "chal_09_contradictory_timeline",
+      "category": "contradictory_info",
+      "expected": "No Fit",
+      "predicted": "Partially Suitable",
+      "score": 54.8,
+      "expected_review": true,
+      "actual_review": true,
+      "missing_mandatory": [
+        "7+ years of experience"
+      ]
+    },
+    {
+      "id": "chal_10_unseen_domain_embedded",
+      "category": "unseen_domain",
+      "expected": "Good Fit",
+      "predicted": "Partially Suitable",
+      "score": 61.2,
+      "expected_review": false,
+      "actual_review": true,
+      "missing_mandatory": []
+    },
+    {
+      "id": "chal_11_very_short_sparse",
+      "category": "insufficient_evidence",
+      "expected": "No Fit",
+      "predicted": "Not Suitable",
+      "score": 43.0,
+      "expected_review": true,
+      "actual_review": true,
+      "missing_mandatory": [
+        "Docker",
+        "PostgreSQL",
+        "Python"
+      ]
+    },
+    {
+      "id": "chal_12_empty_malformed",
+      "category": "malformed_input",
+      "expected": "Unknown",
+      "predicted": "Unknown",
+      "score": 0.0,
+      "expected_review": true,
+      "actual_review": true,
+      "missing_mandatory": []
+    }
+  ]
+}
